@@ -1,0 +1,155 @@
+import os
+import json
+import html
+import datetime
+import feedparser
+from google import genai
+
+RSS_FEEDS = [
+    {
+        "name": "Myfxbook Latest Forex News",
+        "url": "https://www.myfxbook.com/rss/latest-forex-news",
+    },
+    {
+        "name": "FXStreet Analysis",
+        "url": "https://www.fxstreet.com/rss/analysis",
+    },
+]
+
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+MODEL_ID = "gemini-2.5-flash"
+MAX_ITEMS = 12
+
+def fetch_fx_entries():
+    entries = []
+    for feed in RSS_FEEDS:
+        parsed = feedparser.parse(feed["url"])
+        for entry in getattr(parsed, "entries", [])[:MAX_ITEMS]:
+            entries.append({
+                "source": feed["name"],
+                "title": entry.get("title", "No Title"),
+                "link": entry.get("link", "#"),
+                "published": entry.get("published", ""),
+                "summary": entry.get("summary", "")[:400],
+            })
+        if len(entries) >= MAX_ITEMS:
+            break
+    return entries[:MAX_ITEMS]
+
+def summarize_fx_entries(entries):
+    if not entries:
+        return []
+
+    prompt = f"""
+あなたは外国為替（FX）ニュースの編集者です。
+以下の英語/海外RSSデータ（JSON）を読み、日本のトレーダー向けに分かりやすく要約・集約してください。
+投資助言や売買推奨は書かないでください。
+
+必ずJSON配列のみを出力してください（Markdownの ``` は付けないこと）。
+[
+  {{
+    "title_ja": "日本語の簡潔な見出し",
+    "link": "元のURLをそのまま",
+    "source": "情報元名",
+    "pairs": "関連通貨ペア（例：USD/JPY, EUR/USD, 全般）",
+    "sentiment": "強気 / 弱気 / 中立 / 注目 のいずれか1つ",
+    "summary_ja": "要点を1〜2文で簡潔に要約"
+  }}
+]
+
+データ:
+{json.dumps(entries, ensure_ascii=False, indent=2)}
+"""
+    response = client.models.generate_content(
+        model=MODEL_ID,
+        contents=prompt,
+    )
+    text = (response.text or "").strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1]
+    if text.endswith("```"):
+        text = text.rsplit("```", 1)[0]
+    return json.loads(text.strip())
+
+def generate_html(items):
+    jst = datetime.timezone(datetime.timedelta(hours=9))
+    updated_at = datetime.datetime.now(jst).strftime("%Y/%m/%d %H:%M JST")
+
+    cards = ""
+    for item in items:
+        title = html.escape(str(item.get("title_ja", "")))
+        link = html.escape(str(item.get("link", "#")))
+        source = html.escape(str(item.get("source", "")))
+        pairs = html.escape(str(item.get("pairs", "全般")))
+        sentiment = html.escape(str(item.get("sentiment", "注目")))
+        summary = html.escape(str(item.get("summary_ja", "")))
+
+        cards += f"""
+        <article class="card">
+          <div class="meta">
+            <span class="badge">{pairs}</span>
+            <span class="tag">{sentiment}</span>
+          </div>
+          <h2><a href="{link}" target="_blank" rel="noopener noreferrer">{title}</a></h2>
+          <p class="summary">{summary}</p>
+          <div class="foot">
+            <span>出典: {source}</span>
+            <a href="{link}" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        """
+
+    page = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>毎朝の為替ニュース自動まとめ</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; line-height: 1.6; }}
+    header {{ background: #1e293b; border-bottom: 1px solid #334155; padding: 24px 16px; text-align: center; }}
+    header h1 {{ margin: 0 0 6px; font-size: 1.45rem; color: #f8fafc; }}
+    header p {{ margin: 0; font-size: 0.88rem; color: #94a3b8; }}
+    main {{ max-width: 980px; margin: 24px auto; padding: 0 16px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }}
+    .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; }}
+    .meta {{ display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.8rem; }}
+    .badge {{ background: #0ea5e9; color: #0f172a; font-weight: 700; padding: 2px 8px; border-radius: 4px; }}
+    .tag {{ background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 4px; }}
+    .card h2 {{ font-size: 1.02rem; margin: 0 0 10px; }}
+    .card h2 a {{ color: #f8fafc; text-decoration: none; }}
+    .card h2 a:hover {{ text-decoration: underline; }}
+    .summary {{ font-size: 0.9rem; color: #cbd5e1; margin: 0 0 14px; flex-grow: 1; }}
+    .foot {{ display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8; }}
+    .foot a {{ color: #38bdf8; text-decoration: none; }}
+    footer {{ text-align: center; padding: 24px 16px; font-size: 0.78rem; color: #64748b; }}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>毎朝の為替ニュース自動まとめ</h1>
+    <p>最終更新: {updated_at}（RSS＋Gemini API自動集約）</p>
+  </header>
+  <main>
+    <div class="grid">
+      {cards if cards else "<p>現在表示できるニュースがありません。</p>"}
+    </div>
+  </main>
+  <footer>
+    <p>※本ページは公開RSSをAIで自動要約したものです。投資判断・取引は自己責任で行ってください。</p>
+  </footer>
+</body>
+</html>
+"""
+    os.makedirs("docs", exist_ok=True)
+    with open("docs/index.html", "w", encoding="utf-8") as f:
+        f.write(page)
+
+if __name__ == "__main__":
+    entries = fetch_fx_entries()
+    if entries:
+        summarized = summarize_fx_entries(entries)
+        generate_html(summarized)
+        print(f"{len(summarized)}件の為替ニュースを更新しました。")
+    else:
+        print("RSSからニュースを取得できませんでした。")
