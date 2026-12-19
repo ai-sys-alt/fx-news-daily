@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>毎朝の為替ニュース自動まとめ</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; line-height: 1.6; }
+    header { background: #1e293b; border-bottom: 1px solid #334155; padding: 24px 16px; text-align: center; }
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; color: #f8fafc; }
+    header p { margin: 0; font-size: 0.88rem; color: #94a3b8; }
+    main { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; }
+    .meta { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.8rem; }
+    .badge { background: #0ea5e9; color: #0f172a; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .tag { background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 4px; }
+    .card h2 { font-size: 1.02rem; margin: 0 0 10px; }
+    .card h2 a { color: #f8fafc; text-decoration: none; }
+    .card h2 a:hover { text-decoration: underline; }
+    .summary { font-size: 0.9rem; color: #cbd5e1; margin: 0 0 14px; flex-grow: 1; }
+    .foot { display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8; }
+    .foot a { color: #38bdf8; text-decoration: none; }
+    footer { text-align: center; padding: 24px 16px; font-size: 0.78rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>毎朝の為替ニュース自動まとめ</h1>
+    <p>最終更新: 2026/12/19 21:40 JST（RSS＋Gemini API自動集約）</p>
+  </header>
+  <main>
+    <div class="grid">
+      
+        <article class="card">
+          <div class="meta">
+            <span class="badge">USD/JPY, EUR/USD, 全般</span>
+            <span class="tag">強気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/us-dollar-advances-as-expectations-of-fed-rate-hike-continue-to-increase/57872" target="_blank" rel="noopener noreferrer">米ドルが上昇、原油供給の懸念からインフレ懸念と利上げ期待が高まる</a></h2>
+          <p class="summary">原油供給への懸念からインフレ再燃の思惑が広がり、米FRBの利上げ期待が高まったことで米ドルが上昇しました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/us-dollar-advances-as-expectations-of-fed-rate-hike-continue-to-increase/57872" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">EUR/CHF, 全般</span>
+            <span class="tag">強気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/healthcare-financials-propel-swiss-market-higher/57871" target="_blank" rel="noopener noreferrer">医療・金融株が牽引しスイス市場が上昇</a></h2>
+          <p class="summary">スイス市場は軟調な寄り付きから回復し、医療や金融株の強さや欧米市場の良好なセンチメントを背景に堅調な伸びを記録しました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/healthcare-financials-propel-swiss-market-higher/57871" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">EUR/USD, GBP/USD, 全般</span>
+            <span class="tag">強気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/european-stocks-end-week-higher-amid-mixed-economic-signals/57870" target="_blank" rel="noopener noreferrer">欧州株はまちまちの経済指標の中、週末を上昇して終える</a></h2>
+          <p class="summary">フランスの社会不安への懸念がある中、良好な経済データがこれを相殺し、欧州の主要株式指数は揃って上昇して引けました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/european-stocks-end-week-higher-amid-mixed-economic-signals/57870" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">USD/CAD</span>
+            <span class="tag">強気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/canadian-market-gains-104-despite-weak-retail-sales-data/57869" target="_blank" rel="noopener noreferrer">弱い小売売上高にもかかわらずカナダ市場は1.04%上昇</a></h2>
+          <p class="summary">小売売上高の低調なデータがあったものの、エネルギー株やハイテク株の上昇に支えられ、カナダの主要株価指数はプラス圏で取引を終えました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/canadian-market-gains-104-despite-weak-retail-sales-data/57869" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">USD/JPY, USD/USD, 全般</span>
+            <span class="tag">注目</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/us-consumer-sentiment-improves-more-than-previously-estimated-in-december/57866" target="_blank" rel="noopener noreferrer">12月の米消費者信頼感指数が前回推定値から上方修正</a></h2>
+          <p class="summary">ミシガン大学が発表した12月の米消費者信頼感指数の改定値は、速報値から予想以上に上方修正され、消費者マインドの改善を示しました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/us-consumer-sentiment-improves-more-than-previously-estimated-in-december/57866" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">USD/JPY, USD/USD, 全般</span>
+            <span class="tag">弱気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/us-leading-economic-index-falls-much-more-than-expected-in-november/57865" target="_blank" rel="noopener noreferrer">11月の米景気先行指標総合指数は予想以上に大幅下落</a></h2>
+          <p class="summary">カンファレンス・ボードが発表した11月の米景気先行指標総合指数は、エコノミストの予想を上回る大幅な下落を記録しました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/us-leading-economic-index-falls-much-more-than-expected-in-november/57865" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">USD/CAD</span>
+            <span class="tag">弱気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/bay-street-may-open-on-weak-note/57864" target="_blank" rel="noopener noreferrer">カナダ・トロント市場は軟調な出だしを予想</a></h2>
+          <p class="summary">原油や貴金属の低迷に加え、マイクロン・テクノロジーの冴えない売上見通しが嫌気され、カナダ市場は軟調なスタートが予想されました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/bay-street-may-open-on-weak-note/57864" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">GBP/USD, EUR/GBP</span>
+            <span class="tag">強気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/ftse-100-modestly-higher-as-retail-sales-data-aids-sentiment/57861" target="_blank" rel="noopener noreferrer">英FTSE100指数は小売売上高の好転を好感し小高く推移</a></h2>
+          <p class="summary">11月の小売売上高が予想を上回ったことや、英中銀（BoE）の金利据え置き決定に対する好感が続き、英株式市場は堅調となりました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/ftse-100-modestly-higher-as-retail-sales-data-aids-sentiment/57861" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">EUR/USD, EUR/GBP</span>
+            <span class="tag">強気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/cac-advances-despite-ongoing-unrest-in-france/57860" target="_blank" rel="noopener noreferrer">フランスの抗議活動継続にもかかわらずCAC40は上昇</a></h2>
+          <p class="summary">国内の根強い社会不安や生産者物価インフレの加速にもかかわらず、フランスの株価指数は前日からの上昇基調を維持しました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/cac-advances-despite-ongoing-unrest-in-france/57860" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">全般</span>
+            <span class="tag">注目</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/micron-q1-results-surge-plans-36-bln-buyback-sees-strong-q2-but-stable-margin-shares-drop/57859" target="_blank" rel="noopener noreferrer">マイクロン社が決算で大幅増益を発表も、株価は時間外で下落</a></h2>
+          <p class="summary">半導体大手のマイクロンは市場予想を上回る好決算と大規模な自社株買いを発表したものの、利益率の安定見通しなどから株価は時間外取引で下落しました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/micron-q1-results-surge-plans-36-bln-buyback-sees-strong-q2-but-stable-margin-shares-drop/57859" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">EUR/USD, EUR/GBP</span>
+            <span class="tag">強気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/dax-extends-upmove-in-cautious-trade/57856" target="_blank" rel="noopener noreferrer">ドイツDAX指数は慎重な取引の中で上昇基調を維持</a></h2>
+          <p class="summary">マイクロン社の慎重な販売見通しを受けてAI・半導体関連株はやや上値が重くなったものの、ドイツ株は前日からのプラス圏での推移を続けました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/dax-extends-upmove-in-cautious-trade/57856" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+        <article class="card">
+          <div class="meta">
+            <span class="badge">全般</span>
+            <span class="tag">強気</span>
+          </div>
+          <h2><a href="https://www.myfxbook.com/news/indian-shares-recover-early-losses-to-end-higher/57855" target="_blank" rel="noopener noreferrer">インド株は序盤の下げから持ち直し上昇して終了</a></h2>
+          <p class="summary">海外からの継続的な資金流入に支えられ、インド株式市場は一時的な下落から切り返してプラス圏で取引を終えました。</p>
+          <div class="foot">
+            <span>出典: Myfxbook Latest Forex News</span>
+            <a href="https://www.myfxbook.com/news/indian-shares-recover-early-losses-to-end-higher/57855" target="_blank" rel="noopener noreferrer">元記事 →</a>
+          </div>
+        </article>
+        
+    </div>
+  </main>
+  <footer>
+    <p>※本ページは公開RSSをAIで自動要約したものです。投資判断・取引は自己責任で行ってください。</p>
+  </footer>
+</body>
+</html>
