@@ -144,17 +144,31 @@ def generate_html(items):
   </header>
   <div class="layout">
     <aside class="sidebar" aria-label="為替レート">
-      <h2>為替レート（参考）</h2>
-      <div class="rate-meta" id="rate-meta">取得中...</div>
-      <ul class="rate-list" id="rate-list">
-        <li class="rate-item"><span class="rate-pair">USD/JPY</span><span class="rate-val">--</span></li>
-        <li class="rate-item"><span class="rate-pair">EUR/JPY</span><span class="rate-val">--</span></li>
-        <li class="rate-item"><span class="rate-pair">GBP/JPY</span><span class="rate-val">--</span></li>
-        <li class="rate-item"><span class="rate-pair">AUD/JPY</span><span class="rate-val">--</span></li>
-        <li class="rate-item"><span class="rate-pair">CHF/JPY</span><span class="rate-val">--</span></li>
-        <li class="rate-item"><span class="rate-pair">CAD/JPY</span><span class="rate-val">--</span></li>
-      </ul>
-      <button class="rate-btn" type="button" onclick="loadRates()">今すぐ更新</button>
+      <h2>為替レート（TradingView）</h2>
+      <div class="tradingview-widget-container">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
+        {
+          "width": "100%",
+          "height": 420,
+          "symbolsGroups": [
+            {
+              "name": "FX",
+              "symbols": [
+                { "name": "FX:USDJPY", "displayName": "USD/JPY" },
+                { "name": "FX:EURJPY", "displayName": "EUR/JPY" },
+                { "name": "FX:GBPJPY", "displayName": "GBP/JPY" },
+                { "name": "FX:AUDJPY", "displayName": "AUD/JPY" }
+              ]
+            }
+          ],
+          "showSymbolLogo": true,
+          "isTransparent": true,
+          "colorTheme": "dark",
+          "locale": "ja"
+        }
+        </script>
+      </div>
     </aside>
     <main>
       <div class="grid">
