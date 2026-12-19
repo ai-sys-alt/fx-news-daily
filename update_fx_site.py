@@ -290,3 +290,12 @@ def generate_html(items):
     os.makedirs("docs", exist_ok=True)
     with open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(page)
+
+if __name__ == "__main__":
+    entries = fetch_fx_entries()
+    if entries:
+        summarized = summarize_fx_entries(entries)
+        generate_html(summarized)
+        print(f"{len(summarized)}件の為替ニュースを更新しました。")
+    else:
+        print("RSSからニュースを取得できませんでした。")
