@@ -9,9 +9,21 @@
     header { background: #1e293b; border-bottom: 1px solid #334155; padding: 24px 16px; text-align: center; }
     header h1 { margin: 0 0 6px; font-size: 1.45rem; color: #f8fafc; }
     header p { margin: 0; font-size: 0.88rem; color: #94a3b8; }
-    .layout { max-width: 1260px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
-    .sidebar { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; position: sticky; top: 16px; min-width: 0; }
-    .sidebar h2 { margin: 0 0 10px; font-size: 1rem; color: #f8fafc; }
+    .layout { max-width: 1360px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    .sidebar { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; position: sticky; top: 16px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+    .sidebar h2 { margin: 0; font-size: 1rem; color: #f8fafc; }
+    .pin-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; }
+    .pin-label { font-size: 0.78rem; color: #94a3b8; margin-bottom: 8px; }
+    .pinned-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; margin-bottom: 10px; }
+    .pin-chip { display: inline-flex; align-items: center; gap: 6px; background: #0ea5e9; color: #0f172a; font-weight: 700; font-size: 0.8rem; padding: 4px 8px; border-radius: 999px; }
+    .pin-chip button { background: transparent; border: none; color: #0f172a; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; }
+    .picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+    .picker-item { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 6px 8px; cursor: pointer; }
+    .picker-item input { accent-color: #0ea5e9; }
+    .pin-actions { display: flex; gap: 8px; }
+    .btn-primary { flex: 1; background: #0ea5e9; color: #0f172a; border: none; border-radius: 6px; padding: 8px 10px; font-weight: 700; cursor: pointer; }
+    .btn-ghost { background: #334155; color: #e2e8f0; border: none; border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; cursor: pointer; }
+    .tv-wrap { width: 100%; overflow: hidden; border-radius: 8px; }
     main { min-width: 0; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; }
@@ -25,7 +37,7 @@
     .foot { display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8; }
     .foot a { color: #38bdf8; text-decoration: none; }
     footer { text-align: center; padding: 24px 16px; font-size: 0.78rem; color: #64748b; }
-    @media (max-width: 860px) {
+    @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; }
     }
@@ -34,46 +46,32 @@
 <body>
   <header>
     <h1>毎朝の為替ニュース自動まとめ</h1>
-    <p>最終更新: 2026/12/19 22:00 JST（RSS＋Gemini API自動集約）</p>
+    <p>最終更新: 2026/12/19 22:07 JST（RSS＋Gemini API自動集約）</p>
   </header>
   <div class="layout">
-    <aside class="sidebar" aria-label="為替レート">
-      <h2>為替レート（TradingView）</h2>
-      <div class="tradingview-widget-container">
-        <div class="tradingview-widget-container__widget"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
-        {
-          "width": "100%",
-          "height": 420,
-          "symbolsGroups": [
-            {
-              "name": "FX",
-              "symbols": [
-                { "name": "FX:USDJPY", "displayName": "USD/JPY" },
-                { "name": "FX:EURJPY", "displayName": "EUR/JPY" },
-                { "name": "FX:GBPJPY", "displayName": "GBP/JPY" },
-                { "name": "FX:AUDJPY", "displayName": "AUD/JPY" }
-              ]
-            }
-          ],
-          "showSymbolLogo": true,
-          "isTransparent": true,
-          "colorTheme": "dark",
-          "locale": "ja"
-        }
-        </script>
+    <aside class="sidebar" aria-label="為替レートとピン止め">
+      <h2>為替ウォッチ（ピン止め）</h2>
+      <div class="pin-box">
+        <div class="pin-label">ピン止め中（クリックで主チャート切替 / ×で解除）</div>
+        <div class="pinned-list" id="pinned-list"></div>
+        <div class="picker-grid" id="picker-grid"></div>
+        <div class="pin-actions">
+          <button class="btn-primary" type="button" id="add-pins-btn">選択を追加</button>
+          <button class="btn-ghost" type="button" id="reset-pins-btn">初期値</button>
+        </div>
       </div>
+      <div class="tv-wrap" id="tv-chart-host"></div>
     </aside>
     <main>
       <div class="grid">
         
         <article class="card">
           <div class="meta">
-            <span class="badge">USD/JPY, USD/USD全般</span>
+            <span class="badge">USD/JPY, 全般</span>
             <span class="tag">強気</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/us-dollar-advances-as-expectations-of-fed-rate-hike-continue-to-increase/57872" target="_blank" rel="noopener noreferrer">原油供給懸念の再燃とインフレ警戒で米ドルが上昇</a></h2>
-          <p class="summary">原油供給の懸念によるインフレ再燃からFRBの利下げ期待が後退し、米ドルは金曜日に上昇した。</p>
+          <h2><a href="https://www.myfxbook.com/news/us-dollar-advances-as-expectations-of-fed-rate-hike-continue-to-increase/57872" target="_blank" rel="noopener noreferrer">米ドルが上昇、原油供給の懸念からインフレ再燃と利下げ期待が後退</a></h2>
+          <p class="summary">原油供給への懸念からインフレ再燃の思惑が強まり、米国の利下げ観測が後退したことで米ドルが買われました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/us-dollar-advances-as-expectations-of-fed-rate-hike-continue-to-increase/57872" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -82,11 +80,11 @@
         
         <article class="card">
           <div class="meta">
-            <span class="badge">EUR/CHF, CHF全般</span>
-            <span class="tag">強気</span>
+            <span class="badge">EUR/CHF</span>
+            <span class="tag">中立</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/healthcare-financials-propel-swiss-market-higher/57871" target="_blank" rel="noopener noreferrer">医療・金融株が牽引しスイス市場が堅調に上昇</a></h2>
-          <p class="summary">スイス市場は欧米市場の好調なセンチメントを背景に、医療や金融株を中心に堅調な回復を見せた。</p>
+          <h2><a href="https://www.myfxbook.com/news/healthcare-financials-propel-swiss-market-higher/57871" target="_blank" rel="noopener noreferrer">医療・金融株が牽引しスイス市場が堅調に回復</a></h2>
+          <p class="summary">欧米市場の好調なセンチメントに加え、医療株や金融株の強さに支えられてスイスのSMI指数が上昇しました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/healthcare-financials-propel-swiss-market-higher/57871" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -98,8 +96,8 @@
             <span class="badge">EUR/USD, GBP/USD</span>
             <span class="tag">強気</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/european-stocks-end-week-higher-amid-mixed-economic-signals/57870" target="_blank" rel="noopener noreferrer">欧州株は経済指標の好転を受け上昇して週を終了</a></h2>
-          <p class="summary">フランスの社会不安への懸念がある中、強めの経済指標やハイテク株の反発を受けて欧州主要株価指数は上昇で取引を終えた。</p>
+          <h2><a href="https://www.myfxbook.com/news/european-stocks-end-week-higher-amid-mixed-economic-signals/57870" target="_blank" rel="noopener noreferrer">欧州株は週間で上昇、まちまちな経済指標や仏の混乱を乗り切る</a></h2>
+          <p class="summary">フランスの社会不安への懸念はあったものの、良好な経済データやテクニカル株の反発に支えられ、欧州主要株価指数は揃って上昇して週末を迎えました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/european-stocks-end-week-higher-amid-mixed-economic-signals/57870" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -111,8 +109,8 @@
             <span class="badge">USD/CAD</span>
             <span class="tag">強気</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/canadian-market-gains-104-despite-weak-retail-sales-data/57869" target="_blank" rel="noopener noreferrer">小売売上高の低迷にもかかわらずカナダ株は上昇</a></h2>
-          <p class="summary">小売売上高の低調なデータがあったものの、エネルギー株や一部企業の好決算が市場全体を押し上げた。</p>
+          <h2><a href="https://www.myfxbook.com/news/canadian-market-gains-104-despite-weak-retail-sales-data/57869" target="_blank" rel="noopener noreferrer">カナダ市場は小売売上高の低調さを跳ね返し1.04%上昇</a></h2>
+          <p class="summary">軟調な小売売上高が発表されたものの、エネルギー関連株の上昇やブラックベリーの好決算が好感され、カナダ株は堅調な動きとなりました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/canadian-market-gains-104-despite-weak-retail-sales-data/57869" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -121,11 +119,11 @@
         
         <article class="card">
           <div class="meta">
-            <span class="badge">USD/JPY, USD/USD全般</span>
-            <span class="tag">注目</span>
+            <span class="badge">USD/JPY, 全般</span>
+            <span class="tag">強気</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/us-consumer-sentiment-improves-more-than-previously-estimated-in-december/57866" target="_blank" rel="noopener noreferrer">12月の米消費者マインドが上方修正</a></h2>
-          <p class="summary">ミシガン大学が発表した12月の米消費者信頼感指数は速報値から上方修正され、市場予想を上回る改善を示した。</p>
+          <h2><a href="https://www.myfxbook.com/news/us-consumer-sentiment-improves-more-than-previously-estimated-in-december/57866" target="_blank" rel="noopener noreferrer">12月の米消費者マインドが上方修正、予想を上回る改善</a></h2>
+          <p class="summary">ミシガン大学が発表した12月の米消費者信頼感指数は速報値から上方修正され、市場予想以上の改善を示しました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/us-consumer-sentiment-improves-more-than-previously-estimated-in-december/57866" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -134,11 +132,11 @@
         
         <article class="card">
           <div class="meta">
-            <span class="badge">USD/JPY, USD/USD全般</span>
+            <span class="badge">USD/JPY, 全般</span>
             <span class="tag">弱気</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/us-leading-economic-index-falls-much-more-than-expected-in-november/57865" target="_blank" rel="noopener noreferrer">11月の米景気先行指標総合指数が予想以上に悪化</a></h2>
-          <p class="summary">カンファレンス・ボードが発表した11月の米景気先行指標総合指数は、市場予想を超える大幅な下落となった。</p>
+          <h2><a href="https://www.myfxbook.com/news/us-leading-economic-index-falls-much-more-than-expected-in-november/57865" target="_blank" rel="noopener noreferrer">11月の米景気先行指標総合指数、予想を上回る大幅下落</a></h2>
+          <p class="summary">カンファレンス・ボードが発表した11月の米景気先行指標総合指数は前月から大きく下落し、市場予想よりも悪化する結果となりました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/us-leading-economic-index-falls-much-more-than-expected-in-november/57865" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -150,8 +148,8 @@
             <span class="badge">USD/CAD</span>
             <span class="tag">弱気</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/bay-street-may-open-on-weak-note/57864" target="_blank" rel="noopener noreferrer">カナダ市場は原油安や貴金属安により軟調な出だしに</a></h2>
-          <p class="summary">原油や貴金属価格の下落、さらに企業の冴えない売上見通しがカナダ市場の重しとなった。</p>
+          <h2><a href="https://www.myfxbook.com/news/bay-street-may-open-on-weak-note/57864" target="_blank" rel="noopener noreferrer">カナダ市場は原油や貴金属安により弱含みでのスタートか</a></h2>
+          <p class="summary">原油価格や貴金属価格の下落に加え、マイクロン・テクノロジーの慎重な売上高見通しが重荷となり、カナダ市場は軟調な寄り付きが予想されました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/bay-street-may-open-on-weak-note/57864" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -160,11 +158,11 @@
         
         <article class="card">
           <div class="meta">
-            <span class="badge">GBP/USD, EUR/GBP</span>
+            <span class="badge">GBP/USD</span>
             <span class="tag">強気</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/ftse-100-modestly-higher-as-retail-sales-data-aids-sentiment/57861" target="_blank" rel="noopener noreferrer">英小売売上高の好転を受けFTSE100が堅調に推移</a></h2>
-          <p class="summary">予想を上回る英11月小売売上高の発表と英中銀の金利据え置き決定が、市場心理の改善を支えた。</p>
+          <h2><a href="https://www.myfxbook.com/news/ftse-100-modestly-higher-as-retail-sales-data-aids-sentiment/57861" target="_blank" rel="noopener noreferrer">英FTSE100指数は小幅高、好調な小売売上高が地合いを支える</a></h2>
+          <p class="summary">英中銀（BOE）による金利据え置きの継続に加え、11月の小売売上高が予想を上回ったことが英株価の支えとなりました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/ftse-100-modestly-higher-as-retail-sales-data-aids-sentiment/57861" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -173,11 +171,11 @@
         
         <article class="card">
           <div class="meta">
-            <span class="badge">EUR/USD, EUR/CHF</span>
+            <span class="badge">EUR/USD</span>
             <span class="tag">強気</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/cac-advances-despite-ongoing-unrest-in-france/57860" target="_blank" rel="noopener noreferrer">フランス国内の継続的な動乱にもかかわらずCAC40は上昇</a></h2>
-          <p class="summary">フランスでは生産者物価インフレの加速や社会不安が続く中、株式の主要指数は前日からの上昇基調を維持した。</p>
+          <h2><a href="https://www.myfxbook.com/news/cac-advances-despite-ongoing-unrest-in-france/57860" target="_blank" rel="noopener noreferrer">フランス国内の混乱にもかかわらずCAC40指数は上昇</a></h2>
+          <p class="summary">生産者物価インフレの加速や国内のデモ・混乱が続く中、フランスのCAC40指数は前日からの上昇基調を維持しました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/cac-advances-despite-ongoing-unrest-in-france/57860" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -186,11 +184,11 @@
         
         <article class="card">
           <div class="meta">
-            <span class="badge">USD/JPY</span>
-            <span class="tag">中立</span>
+            <span class="badge">全般</span>
+            <span class="tag">注目</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/micron-q1-results-surge-plans-36-bln-buyback-sees-strong-q2-but-stable-margin-shares-drop/57859" target="_blank" rel="noopener noreferrer">米マイクロンが好決算を発表も株価は下落反応</a></h2>
-          <p class="summary">AI関連の需要によりマイクロン・テクノロジーの利益と売上高は急増したものの、利益率の安定見通しなどから株価は軟調となった。</p>
+          <h2><a href="https://www.myfxbook.com/news/micron-q1-results-surge-plans-36-bln-buyback-sees-strong-q2-but-stable-margin-shares-drop/57859" target="_blank" rel="noopener noreferrer">マイクロンの第1四半期決算は好調、自社株買い発表も株価は下落</a></h2>
+          <p class="summary">マイクロンはAI需要を背景に市場予想を上回る好決算と大規模な自社株買いを発表したものの、時間外取引では株価が下落しました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/micron-q1-results-surge-plans-36-bln-buyback-sees-strong-q2-but-stable-margin-shares-drop/57859" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -199,11 +197,11 @@
         
         <article class="card">
           <div class="meta">
-            <span class="badge">EUR/USD, EUR/JPY</span>
-            <span class="tag">強気</span>
+            <span class="badge">EUR/USD</span>
+            <span class="tag">中立</span>
           </div>
           <h2><a href="https://www.myfxbook.com/news/dax-extends-upmove-in-cautious-trade/57856" target="_blank" rel="noopener noreferrer">独DAX指数は慎重な取引の中で上昇基調を継続</a></h2>
-          <p class="summary">半導体関連銘柄の一部に慎重な見方が広がる中、ドイツ株式市場は前日からのプラス圏での推移を維持した。</p>
+          <p class="summary">マイクロン社の下振れ気味な売上見通しを受けてAI・半導体関連株はやや上値が重くなったものの、ドイツ株は前日からの上昇を維持しました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/dax-extends-upmove-in-cautious-trade/57856" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -213,10 +211,10 @@
         <article class="card">
           <div class="meta">
             <span class="badge">USD/INR</span>
-            <span class="tag">強気</span>
+            <span class="tag">中立</span>
           </div>
-          <h2><a href="https://www.myfxbook.com/news/indian-shares-recover-early-losses-to-end-higher/57855" target="_blank" rel="noopener noreferrer">インド株は外国からの継続的な資金流入で反発</a></h2>
-          <p class="summary">序盤の値下がりから一転、海外からの継続的な資金流入に支えられてインド市場は小幅に上昇して引けた。</p>
+          <h2><a href="https://www.myfxbook.com/news/indian-shares-recover-early-losses-to-end-higher/57855" target="_blank" rel="noopener noreferrer">インド株式市場は序盤の下げから持ち直し上昇して引け</a></h2>
+          <p class="summary">外国からの継続的な資金流入に支えられ、インド株は朝安の場面から切り返し、小幅高で取引を終えました。</p>
           <div class="foot">
             <span>出典: Myfxbook Latest Forex News</span>
             <a href="https://www.myfxbook.com/news/indian-shares-recover-early-losses-to-end-higher/57855" target="_blank" rel="noopener noreferrer">元記事 →</a>
@@ -229,5 +227,117 @@
   <footer>
     <p>※本ページは公開RSSをAIで自動要約したものです。レートはTradingView表示の参考値であり、投資判断・取引は自己責任で行ってください。</p>
   </footer>
+  <script>
+    const CANDIDATES = [
+      { symbol: "FX:USDJPY", label: "USD/JPY" },
+      { symbol: "FX:EURJPY", label: "EUR/JPY" },
+      { symbol: "FX:GBPJPY", label: "GBP/JPY" },
+      { symbol: "FX:AUDJPY", label: "AUD/JPY" },
+      { symbol: "FX:EURUSD", label: "EUR/USD" },
+      { symbol: "FX:GBPUSD", label: "GBP/USD" },
+      { symbol: "FX:CHFJPY", label: "CHF/JPY" },
+      { symbol: "FX:CADJPY", label: "CAD/JPY" },
+    ];
+    const STORAGE_KEY = "fx_pinned_symbols_v1";
+    const DEFAULT_PINS = ["FX:USDJPY", "FX:EURJPY"];
+
+    let pinned = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!Array.isArray(pinned) || pinned.length === 0) pinned = [...DEFAULT_PINS];
+    let activeSymbol = pinned[0];
+
+    function savePins() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pinned));
+    }
+
+    function renderPicker() {
+      const el = document.getElementById("picker-grid");
+      el.innerHTML = CANDIDATES.map((c) => {
+        const checked = pinned.includes(c.symbol) ? "checked" : "";
+        return `<label class="picker-item"><input type="checkbox" value="${c.symbol}" ${checked} />${c.label}</label>`;
+      }).join("");
+    }
+
+    function renderChart(symbol) {
+      const host = document.getElementById("tv-chart-host");
+      host.innerHTML = `
+        <div class="tradingview-widget-container">
+          <div class="tradingview-widget-container__widget"></div>
+        </div>
+      `;
+      const container = host.querySelector(".tradingview-widget-container");
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-mini-chart.js";
+      script.async = true;
+      script.text = JSON.stringify({
+        symbol: symbol,
+        width: "100%",
+        height: 240,
+        locale: "ja",
+        dateRange: "1D",
+        colorTheme: "dark",
+        isTransparent: true,
+        autosize: false,
+        largeChartUrl: ""
+      });
+      container.appendChild(script);
+    }
+
+    function renderPinned() {
+      const el = document.getElementById("pinned-list");
+      if (!pinned.length) {
+        el.innerHTML = `<span class="pin-label">下から通貨を選んで追加してください</span>`;
+        return;
+      }
+      el.innerHTML = pinned.map((sym) => {
+        const found = CANDIDATES.find((c) => c.symbol === sym);
+        const label = found ? found.label : sym;
+        const ring = sym === activeSymbol ? 'style="outline:2px solid #f8fafc;"' : "";
+        return `
+          <span class="pin-chip" ${ring} data-sym="${sym}">
+            <span style="cursor:pointer;" onclick="selectPin('${sym}')">${label}</span>
+            <button type="button" aria-label="${label}を外す" onclick="removePin('${sym}')">×</button>
+          </span>
+        `;
+      }).join("");
+    }
+
+    window.selectPin = function(sym) {
+      activeSymbol = sym;
+      renderPinned();
+      renderChart(sym);
+    };
+
+    window.removePin = function(sym) {
+      pinned = pinned.filter((s) => s !== sym);
+      if (activeSymbol === sym) activeSymbol = pinned[0] || "FX:USDJPY";
+      savePins();
+      renderPinned();
+      renderPicker();
+      renderChart(activeSymbol);
+    };
+
+    document.getElementById("add-pins-btn").addEventListener("click", () => {
+      const checked = Array.from(document.querySelectorAll("#picker-grid input:checked")).map((i) => i.value);
+      pinned = Array.from(new Set([...pinned, ...checked]));
+      if (!pinned.includes(activeSymbol)) activeSymbol = pinned[0] || "FX:USDJPY";
+      savePins();
+      renderPinned();
+      renderChart(activeSymbol);
+    });
+
+    document.getElementById("reset-pins-btn").addEventListener("click", () => {
+      pinned = [...DEFAULT_PINS];
+      activeSymbol = pinned[0];
+      savePins();
+      renderPinned();
+      renderPicker();
+      renderChart(activeSymbol);
+    });
+
+    renderPinned();
+    renderPicker();
+    renderChart(activeSymbol);
+  </script>
 </body>
 </html>
