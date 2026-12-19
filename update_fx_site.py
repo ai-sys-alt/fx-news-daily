@@ -124,7 +124,7 @@ def generate_html(items):
     .pin-actions {{ display: flex; gap: 8px; }}
     .btn-primary {{ flex: 1; background: #0ea5e9; color: #0f172a; border: none; border-radius: 6px; padding: 8px 10px; font-weight: 700; cursor: pointer; }}
     .btn-ghost {{ background: #334155; color: #e2e8f0; border: none; border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; cursor: pointer; }}
-    .tv-wrap {{ width: 100%; overflow: hidden; border-radius: 8px; }}
+    .tv-wrap {{ width: 100%; min-height: 240px; overflow: hidden; border-radius: 8px; background: #0f172a; border: 1px solid #334155; }}
     main {{ min-width: 0; }}
     .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }}
     .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; }}
@@ -204,28 +204,17 @@ def generate_html(items):
 
     function renderChart(symbol) {{
       const host = document.getElementById("tv-chart-host");
+      const encoded = encodeURIComponent(symbol);
+      const src = `https://s.tradingview.com/widgetembed/?frameElementId=tv_mini&symbol=${{encoded}}&interval=60&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=0f172a&theme=dark&style=1&timezone=Asia%2FTokyo&locale=ja`;
       host.innerHTML = `
-        <div class="tradingview-widget-container">
-          <div class="tradingview-widget-container__widget"></div>
-        </div>
+        <iframe
+          src="${{src}}"
+          style="width:100%;height:240px;border:0;display:block;"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="${{symbol}} チャート"
+        ></iframe>
       `;
-      const container = host.querySelector(".tradingview-widget-container");
-      const script = document.createElement("script");
-      script.type = "text/javascript";
-      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-mini-chart.js";
-      script.async = true;
-      script.text = JSON.stringify({{
-        symbol: symbol,
-        width: "100%",
-        height: 240,
-        locale: "ja",
-        dateRange: "1D",
-        colorTheme: "dark",
-        isTransparent: true,
-        autosize: false,
-        largeChartUrl: ""
-      }});
-      container.appendChild(script);
     }}
 
     function renderPinned() {{
