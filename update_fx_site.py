@@ -110,9 +110,21 @@ def generate_html(items):
     header {{ background: #1e293b; border-bottom: 1px solid #334155; padding: 24px 16px; text-align: center; }}
     header h1 {{ margin: 0 0 6px; font-size: 1.45rem; color: #f8fafc; }}
     header p {{ margin: 0; font-size: 0.88rem; color: #94a3b8; }}
-    .layout {{ max-width: 1260px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }}
-    .sidebar {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; position: sticky; top: 16px; min-width: 0; }}
-    .sidebar h2 {{ margin: 0 0 10px; font-size: 1rem; color: #f8fafc; }}
+    .layout {{ max-width: 1360px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }}
+    .sidebar {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; position: sticky; top: 16px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }}
+    .sidebar h2 {{ margin: 0; font-size: 1rem; color: #f8fafc; }}
+    .pin-box {{ background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; }}
+    .pin-label {{ font-size: 0.78rem; color: #94a3b8; margin-bottom: 8px; }}
+    .pinned-list {{ display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; margin-bottom: 10px; }}
+    .pin-chip {{ display: inline-flex; align-items: center; gap: 6px; background: #0ea5e9; color: #0f172a; font-weight: 700; font-size: 0.8rem; padding: 4px 8px; border-radius: 999px; }}
+    .pin-chip button {{ background: transparent; border: none; color: #0f172a; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; }}
+    .picker-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }}
+    .picker-item {{ display: flex; align-items: center; gap: 6px; font-size: 0.82rem; background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 6px 8px; cursor: pointer; }}
+    .picker-item input {{ accent-color: #0ea5e9; }}
+    .pin-actions {{ display: flex; gap: 8px; }}
+    .btn-primary {{ flex: 1; background: #0ea5e9; color: #0f172a; border: none; border-radius: 6px; padding: 8px 10px; font-weight: 700; cursor: pointer; }}
+    .btn-ghost {{ background: #334155; color: #e2e8f0; border: none; border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; cursor: pointer; }}
+    .tv-wrap {{ width: 100%; overflow: hidden; border-radius: 8px; }}
     main {{ min-width: 0; }}
     .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }}
     .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; }}
@@ -126,7 +138,7 @@ def generate_html(items):
     .foot {{ display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8; }}
     .foot a {{ color: #38bdf8; text-decoration: none; }}
     footer {{ text-align: center; padding: 24px 16px; font-size: 0.78rem; color: #64748b; }}
-    @media (max-width: 860px) {{
+    @media (max-width: 980px) {{
       .layout {{ grid-template-columns: 1fr; }}
       .sidebar {{ position: static; }}
     }}
@@ -138,32 +150,18 @@ def generate_html(items):
     <p>最終更新: {updated_at}（RSS＋Gemini API自動集約）</p>
   </header>
   <div class="layout">
-    <aside class="sidebar" aria-label="為替レート">
-      <h2>為替レート（TradingView）</h2>
-      <div class="tradingview-widget-container">
-        <div class="tradingview-widget-container__widget"></div>
-        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
-        {{
-          "width": "100%",
-          "height": 420,
-          "symbolsGroups": [
-            {{
-              "name": "FX",
-              "symbols": [
-                {{ "name": "FX:USDJPY", "displayName": "USD/JPY" }},
-                {{ "name": "FX:EURJPY", "displayName": "EUR/JPY" }},
-                {{ "name": "FX:GBPJPY", "displayName": "GBP/JPY" }},
-                {{ "name": "FX:AUDJPY", "displayName": "AUD/JPY" }}
-              ]
-            }}
-          ],
-          "showSymbolLogo": true,
-          "isTransparent": true,
-          "colorTheme": "dark",
-          "locale": "ja"
-        }}
-        </script>
+    <aside class="sidebar" aria-label="為替レートとピン止め">
+      <h2>為替ウォッチ（ピン止め）</h2>
+      <div class="pin-box">
+        <div class="pin-label">ピン止め中（クリックで主チャート切替 / ×で解除）</div>
+        <div class="pinned-list" id="pinned-list"></div>
+        <div class="picker-grid" id="picker-grid"></div>
+        <div class="pin-actions">
+          <button class="btn-primary" type="button" id="add-pins-btn">選択を追加</button>
+          <button class="btn-ghost" type="button" id="reset-pins-btn">初期値</button>
+        </div>
       </div>
+      <div class="tv-wrap" id="tv-chart-host"></div>
     </aside>
     <main>
       <div class="grid">
@@ -174,18 +172,121 @@ def generate_html(items):
   <footer>
     <p>※本ページは公開RSSをAIで自動要約したものです。レートはTradingView表示の参考値であり、投資判断・取引は自己責任で行ってください。</p>
   </footer>
+  <script>
+    const CANDIDATES = [
+      {{ symbol: "FX:USDJPY", label: "USD/JPY" }},
+      {{ symbol: "FX:EURJPY", label: "EUR/JPY" }},
+      {{ symbol: "FX:GBPJPY", label: "GBP/JPY" }},
+      {{ symbol: "FX:AUDJPY", label: "AUD/JPY" }},
+      {{ symbol: "FX:EURUSD", label: "EUR/USD" }},
+      {{ symbol: "FX:GBPUSD", label: "GBP/USD" }},
+      {{ symbol: "FX:CHFJPY", label: "CHF/JPY" }},
+      {{ symbol: "FX:CADJPY", label: "CAD/JPY" }},
+    ];
+    const STORAGE_KEY = "fx_pinned_symbols_v1";
+    const DEFAULT_PINS = ["FX:USDJPY", "FX:EURJPY"];
+
+    let pinned = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!Array.isArray(pinned) || pinned.length === 0) pinned = [...DEFAULT_PINS];
+    let activeSymbol = pinned[0];
+
+    function savePins() {{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pinned));
+    }}
+
+    function renderPicker() {{
+      const el = document.getElementById("picker-grid");
+      el.innerHTML = CANDIDATES.map((c) => {{
+        const checked = pinned.includes(c.symbol) ? "checked" : "";
+        return `<label class="picker-item"><input type="checkbox" value="${{c.symbol}}" ${{checked}} />${{c.label}}</label>`;
+      }}).join("");
+    }}
+
+    function renderChart(symbol) {{
+      const host = document.getElementById("tv-chart-host");
+      host.innerHTML = `
+        <div class="tradingview-widget-container">
+          <div class="tradingview-widget-container__widget"></div>
+        </div>
+      `;
+      const container = host.querySelector(".tradingview-widget-container");
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-mini-chart.js";
+      script.async = true;
+      script.text = JSON.stringify({{
+        symbol: symbol,
+        width: "100%",
+        height: 240,
+        locale: "ja",
+        dateRange: "1D",
+        colorTheme: "dark",
+        isTransparent: true,
+        autosize: false,
+        largeChartUrl: ""
+      }});
+      container.appendChild(script);
+    }}
+
+    function renderPinned() {{
+      const el = document.getElementById("pinned-list");
+      if (!pinned.length) {{
+        el.innerHTML = `<span class="pin-label">下から通貨を選んで追加してください</span>`;
+        return;
+      }}
+      el.innerHTML = pinned.map((sym) => {{
+        const found = CANDIDATES.find((c) => c.symbol === sym);
+        const label = found ? found.label : sym;
+        const ring = sym === activeSymbol ? 'style="outline:2px solid #f8fafc;"' : "";
+        return `
+          <span class="pin-chip" ${{ring}} data-sym="${{sym}}">
+            <span style="cursor:pointer;" onclick="selectPin('${{sym}}')">${{label}}</span>
+            <button type="button" aria-label="${{label}}を外す" onclick="removePin('${{sym}}')">×</button>
+          </span>
+        `;
+      }}).join("");
+    }}
+
+    window.selectPin = function(sym) {{
+      activeSymbol = sym;
+      renderPinned();
+      renderChart(sym);
+    }};
+
+    window.removePin = function(sym) {{
+      pinned = pinned.filter((s) => s !== sym);
+      if (activeSymbol === sym) activeSymbol = pinned[0] || "FX:USDJPY";
+      savePins();
+      renderPinned();
+      renderPicker();
+      renderChart(activeSymbol);
+    }};
+
+    document.getElementById("add-pins-btn").addEventListener("click", () => {{
+      const checked = Array.from(document.querySelectorAll("#picker-grid input:checked")).map((i) => i.value);
+      pinned = Array.from(new Set([...pinned, ...checked]));
+      if (!pinned.includes(activeSymbol)) activeSymbol = pinned[0] || "FX:USDJPY";
+      savePins();
+      renderPinned();
+      renderChart(activeSymbol);
+    }});
+
+    document.getElementById("reset-pins-btn").addEventListener("click", () => {{
+      pinned = [...DEFAULT_PINS];
+      activeSymbol = pinned[0];
+      savePins();
+      renderPinned();
+      renderPicker();
+      renderChart(activeSymbol);
+    }});
+
+    renderPinned();
+    renderPicker();
+    renderChart(activeSymbol);
+  </script>
 </body>
 </html>
 """
     os.makedirs("docs", exist_ok=True)
     with open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(page)
-
-if __name__ == "__main__":
-    entries = fetch_fx_entries()
-    if entries:
-        summarized = summarize_fx_entries(entries)
-        generate_html(summarized)
-        print(f"{len(summarized)}件の為替ニュースを更新しました。")
-    else:
-        print("RSSからニュースを取得できませんでした。")
