@@ -110,15 +110,10 @@ def generate_html(items):
     header {{ background: #1e293b; border-bottom: 1px solid #334155; padding: 24px 16px; text-align: center; }}
     header h1 {{ margin: 0 0 6px; font-size: 1.45rem; color: #f8fafc; }}
     header p {{ margin: 0; font-size: 0.88rem; color: #94a3b8; }}
-    .layout {{ max-width: 1220px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 270px 1fr; gap: 20px; align-items: start; }}
-    .sidebar {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; position: sticky; top: 16px; }}
-    .sidebar h2 {{ margin: 0 0 6px; font-size: 1rem; color: #f8fafc; }}
-    .rate-meta {{ font-size: 0.75rem; color: #94a3b8; margin-bottom: 12px; }}
-    .rate-list {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }}
-    .rate-item {{ display: flex; justify-content: space-between; align-items: center; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }}
-    .rate-pair {{ font-weight: 700; color: #38bdf8; }}
-    .rate-val {{ font-variant-numeric: tabular-nums; color: #f8fafc; }}
-    .rate-btn {{ margin-top: 12px; width: 100%; background: #0ea5e9; color: #0f172a; border: none; border-radius: 6px; padding: 8px; font-weight: 700; cursor: pointer; }}
+    .layout {{ max-width: 1260px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }}
+    .sidebar {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; position: sticky; top: 16px; min-width: 0; }}
+    .sidebar h2 {{ margin: 0 0 10px; font-size: 1rem; color: #f8fafc; }}
+    main {{ min-width: 0; }}
     .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }}
     .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; }}
     .meta {{ display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.8rem; }}
@@ -148,25 +143,25 @@ def generate_html(items):
       <div class="tradingview-widget-container">
         <div class="tradingview-widget-container__widget"></div>
         <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js" async>
-        {
+        {{
           "width": "100%",
           "height": 420,
           "symbolsGroups": [
-            {
+            {{
               "name": "FX",
               "symbols": [
-                { "name": "FX:USDJPY", "displayName": "USD/JPY" },
-                { "name": "FX:EURJPY", "displayName": "EUR/JPY" },
-                { "name": "FX:GBPJPY", "displayName": "GBP/JPY" },
-                { "name": "FX:AUDJPY", "displayName": "AUD/JPY" }
+                {{ "name": "FX:USDJPY", "displayName": "USD/JPY" }},
+                {{ "name": "FX:EURJPY", "displayName": "EUR/JPY" }},
+                {{ "name": "FX:GBPJPY", "displayName": "GBP/JPY" }},
+                {{ "name": "FX:AUDJPY", "displayName": "AUD/JPY" }}
               ]
-            }
+            }}
           ],
           "showSymbolLogo": true,
           "isTransparent": true,
           "colorTheme": "dark",
           "locale": "ja"
-        }
+        }}
         </script>
       </div>
     </aside>
@@ -177,34 +172,20 @@ def generate_html(items):
     </main>
   </div>
   <footer>
-    <p>※本ページは公開RSSをAIで自動要約したものです。レートは外部APIの参考値であり、投資判断・取引は自己責任で行ってください。</p>
+    <p>※本ページは公開RSSをAIで自動要約したものです。レートはTradingView表示の参考値であり、投資判断・取引は自己責任で行ってください。</p>
   </footer>
-  <script>
-    const PAIRS = ["USD", "EUR", "GBP", "AUD", "CHF", "CAD"];
-    async function loadRates() {{
-      const metaEl = document.getElementById("rate-meta");
-      const listEl = document.getElementById("rate-list");
-      try {{
-        const res = await fetch(`https://api.frankfurter.app/latest?from=JPY&to=${{PAIRS.join(",")}}`);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const rows = PAIRS.map((code) => {{
-          const perJpy = data.rates?.[code];
-          const val = perJpy ? (1 / perJpy).toFixed(2) : "--";
-          return `<li class="rate-item"><span class="rate-pair">${{code}}/JPY</span><span class="rate-val">${{val}} 円</span></li>`;
-        }}).join("");
-        listEl.innerHTML = rows;
-        metaEl.textContent = `基準日: ${{data.date}} / 画面取得: ${{new Date().toLocaleTimeString("ja-JP")}}`;
-      }} catch (e) {{
-        metaEl.textContent = "レート取得に失敗しました（時間をおいて再試行）";
-      }}
-    }}
-    loadRates();
-    setInterval(loadRates, 300000);
-  </script>
 </body>
 </html>
 """
     os.makedirs("docs", exist_ok=True)
     with open("docs/index.html", "w", encoding="utf-8") as f:
         f.write(page)
+
+if __name__ == "__main__":
+    entries = fetch_fx_entries()
+    if entries:
+        summarized = summarize_fx_entries(entries)
+        generate_html(summarized)
+        print(f"{len(summarized)}件の為替ニュースを更新しました。")
+    else:
+        print("RSSからニュースを取得できませんでした。")
