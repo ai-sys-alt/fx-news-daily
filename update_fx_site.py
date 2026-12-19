@@ -17,7 +17,7 @@ RSS_FEEDS = [
 ]
 
 client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-MODEL_ID = "gemini-2.5-flash"
+MODEL_ID = "gemini-3.5-flash-lite"
 MAX_ITEMS = 12
 
 def fetch_fx_entries():
