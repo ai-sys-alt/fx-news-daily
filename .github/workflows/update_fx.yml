@@ -27,7 +27,7 @@ jobs:
       - name: Run FX summary script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/update_fx_site.py
+        run: python update_fx_site.py
 
       - name: Commit and push changes
         run: |
