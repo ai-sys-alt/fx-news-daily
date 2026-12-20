@@ -32,13 +32,26 @@
   </aside>
   <main>
     <h1>EA稼働・停止判定ダッシュボード</h1>
-    <div class="meta">更新: 2026-12-20 22:53 JST ｜ LLM補助はフォールバック中（ルール判定ベースで算出）</div>
+    <div class="meta">更新: 2026-12-20 23:00 JST ｜ LLM補助はフォールバック中（RSS見出し＋ルール判定で算出）</div>
     <div id="tvContainer" style="height:360px;margin:14px 0;"></div>
     <section class="stance-box">
       <strong>本日の要約</strong>
-      <ul></ul>
+      <ul><li>Dollar reigns supreme in week marked by Europe, UK, and Japan rate decisions</li>
+<li>Loonie rises on better-than-expected retail sales, but set for a weekly loss</li>
+<li>Dollar rally halts amid surge in stocks; euro, pound rise after rate decisions</li></ul>
     </section>
-    <section></section>
+    <section><article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/asia-fx-yen-holds-gains-after-boj-hike-as-dollar-eyes-eighth-weekly-advance-5094170" target="_blank" rel="noopener">Dollar reigns supreme in week marked by Europe, UK, and Japan rate decisions</a></article>
+<article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/loonie-rises-on-betterthanexpected-retail-sales-but-set-for-a-weekly-loss-5095545" target="_blank" rel="noopener">Loonie rises on better-than-expected retail sales, but set for a weekly loss</a></article>
+<article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/dollar-steadies-near-21mth-high-asia-fx-flat-as-cbank-meetings-loom-5091601" target="_blank" rel="noopener">Dollar rally halts amid surge in stocks; euro, pound rise after rate decisions</a></article>
+<article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/canadian-dollar-set-for-best-day-in-over-two-weeks-as-greenback-halts-rally-5093359" target="_blank" rel="noopener">Canadian dollar set for best day in over two weeks as greenback halts rally</a></article>
+<article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/euro-yields-hold-steady-ahead-of-expected-ecb-boe-rate-hikes-5091906" target="_blank" rel="noopener">U.S. yields hit 1-week highs as Fed hawks, ECB hike fuel prolonged inflation fear</a></article>
+<article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/crypto-thefts-double-to-10-billion-in-2026-after-record-binance-heist-researchers-say-5092916" target="_blank" rel="noopener">Crypto thefts double to $10 billion in 2026 after record Binance heist, researchers say</a></article>
+<article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/citi-sees-usdjpy-falling-to-145-by-end-of-2027-93CH-5091958" target="_blank" rel="noopener">Citi sees USD/JPY falling to ¥145 by end of 2027</a></article>
+<article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/asia-fx-weakens-as-dollar-holds-at-21mth-peak-on-rate-hike-bets-5088908" target="_blank" rel="noopener">Dollar jumps amid elevated Fed rate hike expectations, weighs on euro and sterling</a></article>
+<article class="news-card"><div class="meta">ForexCrunch</div><a href="https://www.forexcrunch.com/blog/2026/12/20/ethereum-rebound-short-squeeze-160m-liquidated/" target="_blank" rel="noopener">Short squeeze fuelled Ethereum’s rebound: $160M in shorts liquidated</a></article>
+<article class="news-card"><div class="meta">ForexCrunch</div><a href="https://www.forexcrunch.com/blog/2026/12/19/binance-post-quantum-roadmap-single-use-cold-wallets-2027/" target="_blank" rel="noopener">Binance Sets March 2027 Deadline for Single-Use Cold-Wallet Addresses</a></article>
+<article class="news-card"><div class="meta">ForexCrunch</div><a href="https://www.forexcrunch.com/blog/2026/12/18/eu-warns-poland-romania-mica-infringement/" target="_blank" rel="noopener">EU warns Poland and Romania of court action over unfinished MiCA crypto rules</a></article>
+<article class="news-card"><div class="meta">ForexCrunch</div><a href="https://www.forexcrunch.com/blog/2026/12/17/strategy-5b-buyback-could-halve-strc-share-count/" target="_blank" rel="noopener">Strategy’s $5B buyback could leave half its original STRC shares</a></article></section>
     <footer>
       ※本ツールはEA運用リスクの参考情報（投資助言ではありません）。最終判断は自己責任で行ってください。
     </footer>
@@ -46,7 +59,7 @@
 </div>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
-const PAIRS = {"USD/JPY": {"stance": "NORMAL", "risk_score": 20, "regime": "RANGE_OK", "reasons": ["直近ヘッドラインの重大イベント検知なし"]}, "EUR/JPY": {"stance": "NORMAL", "risk_score": 20, "regime": "RANGE_OK", "reasons": ["直近ヘッドラインの重大イベント検知なし"]}, "EUR/USD": {"stance": "NORMAL", "risk_score": 20, "regime": "RANGE_OK", "reasons": ["直近ヘッドラインの重大イベント検知なし"]}, "GBP/JPY": {"stance": "NORMAL", "risk_score": 20, "regime": "RANGE_OK", "reasons": ["直近ヘッドラインの重大イベント検知なし"]}};
+const PAIRS = {"USD/JPY": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/JPY": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/USD": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "GBP/JPY": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}};
 const STORAGE_KEY = "fx_pinned_pairs_v1";
 const TV_MAP = { "USD/JPY": "FX_IDC:USDJPY", "EUR/JPY": "FX_IDC:EURJPY", "EUR/USD": "FX_IDC:EURUSD", "GBP/JPY": "FX_IDC:GBPJPY" };
 const BADGE = { NORMAL: "🟢", CAUTION: "🟡", PAUSE: "🔴" };
