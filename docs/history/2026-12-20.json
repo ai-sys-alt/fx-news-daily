@@ -1,0 +1,41 @@
+{
+  "updated_at": "2026-12-20T22:53:38.649183+09:00",
+  "ea_profile": "grid_range_conservative",
+  "note_ja": "LLM補助はフォールバック中（ルール判定ベースで算出）",
+  "summary_ja": [],
+  "pairs": {
+    "USD/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 20,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "直近ヘッドラインの重大イベント検知なし"
+      ]
+    },
+    "EUR/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 20,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "直近ヘッドラインの重大イベント検知なし"
+      ]
+    },
+    "EUR/USD": {
+      "stance": "NORMAL",
+      "risk_score": 20,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "直近ヘッドラインの重大イベント検知なし"
+      ]
+    },
+    "GBP/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 20,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "直近ヘッドラインの重大イベント検知なし"
+      ]
+    }
+  },
+  "news": []
+}
