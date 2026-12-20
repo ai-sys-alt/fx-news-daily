@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-20T23:00:57.032214+09:00",
+  "updated_at": "2026-12-20T23:07:03.121237+09:00",
   "ea_profile": "grid_range_conservative",
-  "note_ja": "LLM補助はフォールバック中（RSS見出し＋ルール判定で算出）",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米ドルの底堅さと金利差への意識からトレンドが継続しやすく、レンジ系EAにとっては逆張りポジションの含み損拡大リスクに警戒が必要です。",
   "summary_ja": [
-    "Dollar reigns supreme in week marked by Europe, UK, and Japan rate decisions",
-    "Loonie rises on better-than-expected retail sales, but set for a weekly loss",
-    "Dollar rally halts amid surge in stocks; euro, pound rise after rate decisions"
+    "FRBの利下げ期待後退やインフレ懸念を背景に、米ドルが主要通貨に対して総じて強含んだ。",
+    "欧州や英国の政策金利決定を受け、ユーロやポンドは一時的に上昇する場面があった。",
+    "株式市場の動向や米金利の変動が為替相場の方向性に影響を与え、トレンドが出やすい状況となった。"
   ],
   "pairs": {
     "USD/JPY": {
       "stance": "PAUSE",
-      "risk_score": 88,
+      "risk_score": 87,
       "regime": "HIGH_VOL",
       "reasons": [
         "重要イベント/警戒ワード検知: fed, ecb, rate hike",
@@ -19,7 +19,7 @@
     },
     "EUR/JPY": {
       "stance": "PAUSE",
-      "risk_score": 88,
+      "risk_score": 87,
       "regime": "HIGH_VOL",
       "reasons": [
         "重要イベント/警戒ワード検知: fed, ecb, rate hike",
@@ -28,7 +28,7 @@
     },
     "EUR/USD": {
       "stance": "PAUSE",
-      "risk_score": 88,
+      "risk_score": 87,
       "regime": "HIGH_VOL",
       "reasons": [
         "重要イベント/警戒ワード検知: fed, ecb, rate hike",
@@ -37,7 +37,7 @@
     },
     "GBP/JPY": {
       "stance": "PAUSE",
-      "risk_score": 88,
+      "risk_score": 87,
       "regime": "HIGH_VOL",
       "reasons": [
         "重要イベント/警戒ワード検知: fed, ecb, rate hike",
