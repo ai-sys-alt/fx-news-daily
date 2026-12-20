@@ -100,7 +100,7 @@ def call_gemini_with_retry(prompt: str, max_retries: int = 2) -> dict | None:
     discovered = list_gemini_models(api_key)
 
     candidates = []
-    for m in [env_model, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"]:
+    for m in [env_model, "gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3-flash-preview"]:
         if m and m not in candidates:
             candidates.append(m)
     for m in discovered:
@@ -123,7 +123,7 @@ def call_gemini_with_retry(prompt: str, max_retries: int = 2) -> dict | None:
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
-                with urllib.request.urlopen(req, timeout=30) as resp:
+                with urllib.request.urlopen(req, timeout=60) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 text = data["candidates"][0]["content"]["parts"][0]["text"]
                 parsed = json.loads(text)
@@ -137,12 +137,18 @@ def call_gemini_with_retry(prompt: str, max_retries: int = 2) -> dict | None:
                 wait = 2 ** attempt
                 print(f"[WARN] Gemini ({model}) attempt {attempt + 1}/{max_retries} failed: {e} (sleep {wait}s)")
                 time.sleep(wait)
+            except TimeoutError as e:
+                print(f"[WARN] Gemini ({model}) timeout on attempt {attempt + 1}/{max_retries}: {e}")
+                break
             except Exception as e:
+                msg = str(e)
+                if "timed out" in msg.lower():
+                    print(f"[WARN] Gemini ({model}) read timeout on attempt {attempt + 1}/{max_retries}: {e}")
+                    break
                 wait = 2 ** attempt
                 print(f"[WARN] Gemini ({model}) attempt {attempt + 1}/{max_retries} failed: {e} (sleep {wait}s)")
                 time.sleep(wait)
     return None
-
 
 def rule_based_layer(items: list[dict], now_jst: dt.datetime) -> dict:
     corpus = " ".join(x["title"].lower() for x in items)
