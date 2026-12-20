@@ -28,10 +28,22 @@ HIGH_IMPACT_KEYWORDS = [
     "boj", "ueda", "ecb", "lagarde", "rate hike", "rate cut",
     "intervention", "geopolitical", "war", "sanction", "emergency",
 ]
+
 CAUTION_KEYWORDS = [
     "inflation", "gdp", "pmi", "retail sales", "treasury", "yield",
     "volatility", "tariff", "speech", "hawkish", "dovish",
 ]
+
+EXCLUDED_MODEL_TOKENS = (
+    "tts",
+    "audio",
+    "embedding",
+    "imagen",
+    "veo",
+    "live",
+    "aqa",
+    "image-gen",
+)
 
 
 def fetch_rss_items(limit_per_feed: int = 8) -> list[dict]:
@@ -66,22 +78,32 @@ def list_gemini_models(api_key: str) -> list[str]:
         for m in data.get("models", []):
             methods = m.get("supportedGenerationMethods", [])
             name = m.get("name", "").replace("models/", "")
-            if "generateContent" in methods and "gemini" in name:
-                models.append(name)
+            lower = name.lower()
+            if "generateContent" not in methods or "gemini" not in lower:
+                continue
+            if any(tok in lower for tok in EXCLUDED_MODEL_TOKENS):
+                continue
+            models.append(name)
+        print(f"[INFO] Text Gemini candidates: {models[:8]}")
         return models
     except Exception as e:
         print(f"[WARN] ListModels failed: {e}")
         return []
 
 
-def call_gemini_with_retry(prompt: str, max_retries: int = 3) -> dict | None:
+def call_gemini_with_retry(prompt: str, max_retries: int = 2) -> dict | None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
 
     env_model = os.environ.get("GEMINI_MODEL", "").strip()
-    candidates = [m for m in [env_model, "gemini-2.5-flash", "gemini-2.0-flash"] if m]
-    for m in list_gemini_models(api_key):
+    discovered = list_gemini_models(api_key)
+
+    candidates = []
+    for m in [env_model, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"]:
+        if m and m not in candidates:
+            candidates.append(m)
+    for m in discovered:
         if m not in candidates:
             candidates.append(m)
 
@@ -91,7 +113,7 @@ def call_gemini_with_retry(prompt: str, max_retries: int = 3) -> dict | None:
     }
     body = json.dumps(payload).encode("utf-8")
 
-    for model in candidates[:4]:
+    for model in candidates[:5]:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         for attempt in range(max_retries):
             try:
@@ -109,8 +131,8 @@ def call_gemini_with_retry(prompt: str, max_retries: int = 3) -> dict | None:
                     parsed["_model"] = model
                     return parsed
             except urllib.error.HTTPError as e:
-                if e.code == 404:
-                    print(f"[WARN] Gemini 404 for model={model}, trying next candidate")
+                if e.code in (400, 404):
+                    print(f"[WARN] Gemini {e.code} for model={model}, skipping model")
                     break
                 wait = 2 ** attempt
                 print(f"[WARN] Gemini ({model}) attempt {attempt + 1}/{max_retries} failed: {e} (sleep {wait}s)")
