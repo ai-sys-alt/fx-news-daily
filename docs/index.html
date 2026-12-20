@@ -17,6 +17,8 @@
   .news-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
   .news-card a { color: #7dd3fc; text-decoration: none; }
   .meta { font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+  .cta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+  .cta-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; }
   footer { margin-top: 28px; font-size: 12px; color: #94a3b8; border-top: 1px solid #334155; padding-top: 12px; }
   @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
 </style>
@@ -29,16 +31,20 @@
     <button id="addBtn" type="button" style="margin-top:8px;width:100%;padding:8px;">選択を追加</button>
     <div id="pinnedChips" class="chips"></div>
     <div id="stanceDetail" class="stance-box"></div>
+    <div class="stance-box">
+      <strong>検証ログ（蓄積中）</strong>
+      <div class="meta" style="margin-top:6px;">直近1日（USD/JPY基準）: 🟢 NORMAL 0 / 🟡 CAUTION 0 / 🔴 PAUSE 1 （停止率 100.0% / 平均スコア 87.0）</div>
+    </div>
   </aside>
   <main>
     <h1>EA稼働・停止判定ダッシュボード</h1>
-    <div class="meta">更新: 2026-12-20 23:25 JST ｜ Gemini補助（gemini-flash-lite-latest）: 米国の金利動向と主要国の金融政策決定が交錯しており、方向感が定まらないためレンジ相場での過度なポジション拡大には注意が必要です。</div>
+    <div class="meta">更新: 2026-12-20 23:32 JST ｜ Gemini補助（gemini-flash-lite-latest）: 米国の金利上昇とドル高基調が強いため、ドルストレートやクロス円での逆張りナンピン・レンジ系EAはトレンド方向への逆行リスクに警戒が必要です。</div>
     <div id="tvContainer" style="height:360px;margin:14px 0;"></div>
     <section class="stance-box">
       <strong>本日の要約</strong>
-      <ul><li>米国の利上げ期待や金利上昇を背景にドルが優勢となった</li>
-<li>欧州や英国の政策金利決定を控えてユーロやポンドが変動した</li>
-<li>株価の急上昇やリスク選好の変化が一連のドル高トレンドに一時的な歯止めをかけた</li></ul>
+      <ul><li>米国の利上げ期待と金利上昇によりドルが全般的に優勢な展開となっている。</li>
+<li>欧州や英国の政策金利発表を受け、ユーロやポンドは一時上昇するも上値は重い。</li>
+<li>FRBのタカ派姿勢と長期化するインフレ懸念がドル買いを後押ししている。</li></ul>
     </section>
     <section><article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/asia-fx-yen-holds-gains-after-boj-hike-as-dollar-eyes-eighth-weekly-advance-5094170" target="_blank" rel="noopener">Dollar reigns supreme in week marked by Europe, UK, and Japan rate decisions</a></article>
 <article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/loonie-rises-on-betterthanexpected-retail-sales-but-set-for-a-weekly-loss-5095545" target="_blank" rel="noopener">Loonie rises on better-than-expected retail sales, but set for a weekly loss</a></article>
@@ -52,6 +58,11 @@
 <article class="news-card"><div class="meta">ForexCrunch</div><a href="https://www.forexcrunch.com/blog/2026/12/19/binance-post-quantum-roadmap-single-use-cold-wallets-2027/" target="_blank" rel="noopener">Binance Sets March 2027 Deadline for Single-Use Cold-Wallet Addresses</a></article>
 <article class="news-card"><div class="meta">ForexCrunch</div><a href="https://www.forexcrunch.com/blog/2026/12/18/eu-warns-poland-romania-mica-infringement/" target="_blank" rel="noopener">EU warns Poland and Romania of court action over unfinished MiCA crypto rules</a></article>
 <article class="news-card"><div class="meta">ForexCrunch</div><a href="https://www.forexcrunch.com/blog/2026/12/17/strategy-5b-buyback-could-halve-strc-share-count/" target="_blank" rel="noopener">Strategy’s $5B buyback could leave half its original STRC shares</a></article></section>
+    <section class="cta-grid">
+      <div class="cta-card"><strong>判定基準（ナンピン・レンジ系）</strong><br>🟢 NORMAL（〜41） / 🟡 CAUTION（42〜69） / 🔴 PAUSE（70〜）</div>
+      <div class="cta-card"><strong>運用環境・VPS枠</strong><br>常時稼働EA向けのVPS・検証口座リンクをここに配置予定</div>
+      <div class="cta-card"><strong>通知・会員導線枠</strong><br>日次ダイジェスト／Discord通知プランの案内枠</div>
+    </section>
     <footer>
       ※本ツールはEA運用リスクの参考情報（投資助言ではありません）。最終判断は自己責任で行ってください。
     </footer>
@@ -59,7 +70,7 @@
 </div>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
-const PAIRS = {"USD/JPY": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/JPY": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/USD": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "GBP/JPY": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}};
+const PAIRS = {"USD/JPY": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["週明け窓開け警戒帯（日曜18時以降）のため慎重判定", "重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/JPY": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["週明け窓開け警戒帯（日曜18時以降）のため慎重判定", "重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/USD": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["週明け窓開け警戒帯（日曜18時以降）のため慎重判定", "重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "GBP/JPY": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["週明け窓開け警戒帯（日曜18時以降）のため慎重判定", "重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}};
 const STORAGE_KEY = "fx_pinned_pairs_v1";
 const TV_MAP = { "USD/JPY": "FX_IDC:USDJPY", "EUR/JPY": "FX_IDC:EURJPY", "EUR/USD": "FX_IDC:EURUSD", "GBP/JPY": "FX_IDC:GBPJPY" };
 const BADGE = { NORMAL: "🟢", CAUTION: "🟡", PAUSE: "🔴" };
