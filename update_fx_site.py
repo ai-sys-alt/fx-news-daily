@@ -1,290 +1,327 @@
-import os
-import json
+import datetime as dt
 import html
-import datetime
-import feedparser
-from google import genai
+import json
+import os
+import re
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
+JST = ZoneInfo("Asia/Tokyo")
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+HISTORY_DIR = DOCS / "history"
+
+PAIRS = ["USD/JPY", "EUR/JPY", "EUR/USD", "GBP/JPY"]
 RSS_FEEDS = [
-    {
-        "name": "Myfxbook Latest Forex News",
-        "url": "https://www.myfxbook.com/rss/latest-forex-news",
-    },
-    {
-        "name": "FXStreet Analysis",
-        "url": "https://www.fxstreet.com/rss/analysis",
-    },
+    ("FXStreet", "https://www.fxstreet.com/rss/news"),
+    ("Myfxbook", "https://www.myfxbook.com/rss/forex_news"),
 ]
 
-client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-MODEL_ID = "gemini-3.5-flash-lite"
-MAX_ITEMS = 12
-
-def fetch_fx_entries():
-    entries = []
-    for feed in RSS_FEEDS:
-        parsed = feedparser.parse(feed["url"])
-        for entry in getattr(parsed, "entries", [])[:MAX_ITEMS]:
-            entries.append({
-                "source": feed["name"],
-                "title": entry.get("title", "No Title"),
-                "link": entry.get("link", "#"),
-                "published": entry.get("published", ""),
-                "summary": entry.get("summary", "")[:400],
-            })
-        if len(entries) >= MAX_ITEMS:
-            break
-    return entries[:MAX_ITEMS]
-
-def summarize_fx_entries(entries):
-    if not entries:
-        return []
-
-    prompt = f"""
-あなたは外国為替（FX）ニュースの編集者です。
-以下の英語/海外RSSデータ（JSON）を読み、日本のトレーダー向けに分かりやすく要約・集約してください。
-投資助言や売買推奨は書かないでください。
-
-必ずJSON配列のみを出力してください（Markdownの ``` は付けないこと）。
-[
-  {{
-    "title_ja": "日本語の簡潔な見出し",
-    "link": "元のURLをそのまま",
-    "source": "情報元名",
-    "pairs": "関連通貨ペア（例：USD/JPY, EUR/USD, 全般）",
-    "sentiment": "強気 / 弱気 / 中立 / 注目 のいずれか1つ",
-    "summary_ja": "要点を1〜2文で簡潔に要約"
-  }}
+HIGH_IMPACT_KEYWORDS = [
+    "fomc", "fed", "powell", "cpi", "nfp", "nonfarm", "payroll",
+    "boj", "ueda", "ecb", "lagarde", "rate hike", "rate cut",
+    "intervention", "geopolitical", "war", "sanction", "emergency",
+]
+CAUTION_KEYWORDS = [
+    "inflation", "gdp", "pmi", "retail sales", "treasury", "yield",
+    "volatility", "tariff", "speech", "hawkish", "dovish",
 ]
 
-データ:
-{json.dumps(entries, ensure_ascii=False, indent=2)}
-"""
-    response = client.models.generate_content(
-        model=MODEL_ID,
-        contents=prompt,
+
+def fetch_rss_items(limit_per_feed: int = 8) -> list[dict]:
+    items = []
+    for source, url in RSS_FEEDS:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                xml_data = resp.read()
+            root = ET.fromstring(xml_data)
+            for elem in root.findall(".//item")[:limit_per_feed]:
+                title = (elem.findtext("title") or "").strip()
+                link = (elem.findtext("link") or "").strip()
+                pub = (elem.findtext("pubDate") or "").strip()
+                if title:
+                    items.append({"source": source, "title": title, "link": link, "pub": pub})
+        except Exception as e:
+            print(f"[WARN] RSS fetch failed ({source}): {e}")
+    return items
+
+
+def call_gemini_with_retry(prompt: str, max_retries: int = 4) -> dict | None:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+    }
+    body = json.dumps(payload).encode("utf-8")
+
+    for attempt in range(max_retries):
+        try:
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            return json.loads(text)
+        except Exception as e:
+            wait = 2 ** attempt
+            print(f"[WARN] Gemini attempt {attempt + 1}/{max_retries} failed: {e} (sleep {wait}s)")
+            time.sleep(wait)
+    return None
+
+
+def rule_based_layer(items: list[dict], now_jst: dt.datetime) -> dict:
+    corpus = " ".join(x["title"].lower() for x in items)
+    high_hits = [k for k in HIGH_IMPACT_KEYWORDS if re.search(rf"\b{re.escape(k)}\b", corpus)]
+    caution_hits = [k for k in CAUTION_KEYWORDS if re.search(rf"\b{re.escape(k)}\b", corpus)]
+
+    # 第1層: 曜日・時間帯の基本ガード（週末クローズ近辺は停止推奨）
+    weekend_pause = now_jst.weekday() == 5 and now_jst.hour >= 7
+
+    base_score = 20 + len(high_hits) * 18 + len(caution_hits) * 7
+    if weekend_pause:
+        base_score = max(base_score, 85)
+    base_score = min(base_score, 95)
+
+    reasons = []
+    if weekend_pause:
+        reasons.append("週末クローズ帯のためEA稼働停止を優先")
+    if high_hits:
+        reasons.append(f"重要イベント/警戒ワード検知: {', '.join(high_hits[:4])}")
+    if caution_hits:
+        reasons.append(f"ボラ注意ワード: {', '.join(caution_hits[:3])}")
+    if not reasons:
+        reasons.append("直近ヘッドラインの重大イベント検知なし")
+
+    return {"base_score": base_score, "reasons": reasons}
+
+
+def score_to_stance(score: int) -> str:
+    if score >= 70:
+        return "PAUSE"
+    if score >= 42:
+        return "CAUTION"
+    return "NORMAL"
+
+
+def load_previous_json(path: Path, default: dict) -> dict:
+    if path.exists():
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return default
+
+
+def main() -> None:
+    DOCS.mkdir(parents=True, exist_ok=True)
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+
+    now_jst = dt.datetime.now(JST)
+    date_str = now_jst.strftime("%Y-%m-%d")
+    signal_path = DOCS / "signal.json"
+    prev_signal = load_previous_json(signal_path, {})
+
+    items = fetch_rss_items()
+    layer12 = rule_based_layer(items, now_jst)
+
+    headlines_txt = "\n".join(f"- [{x['source']}] {x['title']}" for x in items[:15])
+    prompt = (
+        "以下の為替ヘッドラインを分析し、ナンピン・レンジ系EAの運用リスクをJSONで返してください。\n"
+        "出力形式: {\"summary_ja\": [\"要約3点\"], \"pair_adjust\": {\"USD/JPY\": -10..15, \"EUR/JPY\": -10..15, \"EUR/USD\": -10..15, \"GBP/JPY\": -10..15}, \"note_ja\": \"1文\"}\n"
+        f"ヘッドライン:\n{headlines_txt}"
     )
-    text = (response.text or "").strip()
-    if text.startswith("```"):
-        text = text.split("\n", 1)[1]
-    if text.endswith("```"):
-        text = text.rsplit("```", 1)[0]
-    return json.loads(text.strip())
+    llm = call_gemini_with_retry(prompt)
 
-def generate_html(items):
-    jst = datetime.timezone(datetime.timedelta(hours=9))
-    updated_at = datetime.datetime.now(jst).strftime("%Y/%m/%d %H:%M JST")
+    summary_ja = (llm or {}).get("summary_ja") or prev_signal.get("summary_ja") or [x["title"] for x in items[:3]]
+    pair_adjust = (llm or {}).get("pair_adjust") or {}
+    note_ja = (llm or {}).get("note_ja") or "LLM補助はフォールバック中（ルール判定ベースで算出）"
 
-    cards = ""
-    for item in items:
-        title = html.escape(str(item.get("title_ja", "")))
-        link = html.escape(str(item.get("link", "#")))
-        source = html.escape(str(item.get("source", "")))
-        pairs = html.escape(str(item.get("pairs", "全般")))
-        sentiment = html.escape(str(item.get("sentiment", "注目")))
-        summary = html.escape(str(item.get("summary_ja", "")))
+    pairs_out = {}
+    for pair in PAIRS:
+        adj = int(pair_adjust.get(pair, 0) or 0)
+        adj = max(-15, min(20, adj))
+        score = max(5, min(98, layer12["base_score"] + adj))
+        stance = score_to_stance(score)
+        pair_reasons = list(layer12["reasons"])
+        if pair.endswith("JPY") and any(k in " ".join(layer12["reasons"]).lower() for k in ["boj", "ueda", "intervention"]):
+            score = min(98, score + 8)
+            stance = score_to_stance(score)
+            pair_reasons.append("円関連ヘッドラインの感応度を加算")
+        pairs_out[pair] = {
+            "stance": stance,
+            "risk_score": score,
+            "regime": "HIGH_VOL" if stance == "PAUSE" else ("TREND_WATCH" if stance == "CAUTION" else "RANGE_OK"),
+            "reasons": pair_reasons[:3],
+        }
 
-        cards += f"""
-        <article class="card">
-          <div class="meta">
-            <span class="badge">{pairs}</span>
-            <span class="tag">{sentiment}</span>
-          </div>
-          <h2><a href="{link}" target="_blank" rel="noopener noreferrer">{title}</a></h2>
-          <p class="summary">{summary}</p>
-          <div class="foot">
-            <span>出典: {source}</span>
-            <a href="{link}" target="_blank" rel="noopener noreferrer">元記事 →</a>
-          </div>
-        </article>
-        """
+    signal_payload = {
+        "updated_at": now_jst.isoformat(),
+        "ea_profile": "grid_range_conservative",
+        "note_ja": note_ja,
+        "summary_ja": summary_ja[:5],
+        "pairs": pairs_out,
+        "news": items[:12],
+    }
 
-    page = f"""<!DOCTYPE html>
+    signal_path.write_text(json.dumps(signal_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    (HISTORY_DIR / f"{date_str}.json").write_text(
+        json.dumps(signal_payload, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    render_index_html(signal_payload)
+
+
+def render_index_html(payload: dict) -> None:
+    updated = html.escape(payload["updated_at"][:16].replace("T", " "))
+    note = html.escape(payload["note_ja"])
+    summary_lis = "\n".join(f"<li>{html.escape(s)}</li>" for s in payload["summary_ja"])
+    news_cards = "\n".join(
+        f'<article class="news-card"><div class="meta">{html.escape(n["source"])}</div>'
+        f'<a href="{html.escape(n["link"])}" target="_blank" rel="noopener">{html.escape(n["title"])}</a></article>'
+        for n in payload["news"]
+    )
+    signal_json_str = json.dumps(payload["pairs"], ensure_ascii=False)
+
+    template = f"""<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>毎朝の為替ニュース自動まとめ</title>
-  <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; line-height: 1.6; }}
-    header {{ background: #1e293b; border-bottom: 1px solid #334155; padding: 24px 16px; text-align: center; }}
-    header h1 {{ margin: 0 0 6px; font-size: 1.45rem; color: #f8fafc; }}
-    header p {{ margin: 0; font-size: 0.88rem; color: #94a3b8; }}
-    .layout {{ max-width: 1360px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }}
-    .sidebar {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; position: sticky; top: 16px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }}
-    .sidebar h2 {{ margin: 0; font-size: 1rem; color: #f8fafc; }}
-    .pin-box {{ background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; }}
-    .pin-label {{ font-size: 0.78rem; color: #94a3b8; margin-bottom: 8px; }}
-    .pinned-list {{ display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; margin-bottom: 10px; }}
-    .pin-chip {{ display: inline-flex; align-items: center; gap: 6px; background: #0ea5e9; color: #0f172a; font-weight: 700; font-size: 0.8rem; padding: 4px 8px; border-radius: 999px; }}
-    .pin-chip button {{ background: transparent; border: none; color: #0f172a; font-weight: 700; cursor: pointer; padding: 0; line-height: 1; }}
-    .picker-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }}
-    .picker-item {{ display: flex; align-items: center; gap: 6px; font-size: 0.82rem; background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 6px 8px; cursor: pointer; }}
-    .picker-item input {{ accent-color: #0ea5e9; }}
-    .pin-actions {{ display: flex; gap: 8px; }}
-    .btn-primary {{ flex: 1; background: #0ea5e9; color: #0f172a; border: none; border-radius: 6px; padding: 8px 10px; font-weight: 700; cursor: pointer; }}
-    .btn-ghost {{ background: #334155; color: #e2e8f0; border: none; border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; cursor: pointer; }}
-    .tv-wrap {{ width: 100%; min-height: 240px; overflow: hidden; border-radius: 8px; background: #0f172a; border: 1px solid #334155; }}
-    main {{ min-width: 0; }}
-    .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }}
-    .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; }}
-    .meta {{ display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.8rem; }}
-    .badge {{ background: #0ea5e9; color: #0f172a; font-weight: 700; padding: 2px 8px; border-radius: 4px; }}
-    .tag {{ background: #334155; color: #e2e8f0; padding: 2px 8px; border-radius: 4px; }}
-    .card h2 {{ font-size: 1.02rem; margin: 0 0 10px; }}
-    .card h2 a {{ color: #f8fafc; text-decoration: none; }}
-    .card h2 a:hover {{ text-decoration: underline; }}
-    .summary {{ font-size: 0.9rem; color: #cbd5e1; margin: 0 0 14px; flex-grow: 1; }}
-    .foot {{ display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8; }}
-    .foot a {{ color: #38bdf8; text-decoration: none; }}
-    footer {{ text-align: center; padding: 24px 16px; font-size: 0.78rem; color: #64748b; }}
-    @media (max-width: 980px) {{
-      .layout {{ grid-template-columns: 1fr; }}
-      .sidebar {{ position: static; }}
-    }}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FX EA Stance & News</title>
+<style>
+  body {{ font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }}
+  .layout {{ display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }}
+  aside {{ background: #1e293b; padding: 16px; border-right: 1px solid #334155; }}
+  main {{ padding: 20px; max-width: 1100px; }}
+  .chips {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }}
+  .chip {{ display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #0f172a; border: 1px solid #475569; cursor: pointer; font-size: 13px; }}
+  .chip.active {{ border-color: #38bdf8; }}
+  .chip button {{ background: none; border: none; color: #94a3b8; cursor: pointer; padding: 0; }}
+  .stance-box {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 16px; }}
+  .news-card {{ background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 10px; }}
+  .news-card a {{ color: #7dd3fc; text-decoration: none; }}
+  .meta {{ font-size: 12px; color: #94a3b8; margin-bottom: 4px; }}
+  footer {{ margin-top: 28px; font-size: 12px; color: #94a3b8; border-top: 1px solid #334155; padding-top: 12px; }}
+  @media (max-width: 820px) {{ .layout {{ grid-template-columns: 1fr; }} }}
+</style>
 </head>
 <body>
-  <header>
-    <h1>毎朝の為替ニュース自動まとめ</h1>
-    <p>最終更新: {updated_at}（RSS＋Gemini API自動集約）</p>
-  </header>
-  <div class="layout">
-    <aside class="sidebar" aria-label="為替レートとピン止め">
-      <h2>為替ウォッチ（ピン止め）</h2>
-      <div class="pin-box">
-        <div class="pin-label">ピン止め中（クリックで主チャート切替 / ×で解除）</div>
-        <div class="pinned-list" id="pinned-list"></div>
-        <div class="picker-grid" id="picker-grid"></div>
-        <div class="pin-actions">
-          <button class="btn-primary" type="button" id="add-pins-btn">選択を追加</button>
-          <button class="btn-ghost" type="button" id="reset-pins-btn">初期値</button>
-        </div>
-      </div>
-      <div class="tv-wrap" id="tv-chart-host"></div>
-    </aside>
-    <main>
-      <div class="grid">
-        {cards if cards else "<p>現在表示できるニュースがありません。</p>"}
-      </div>
-    </main>
-  </div>
-  <footer>
-    <p>※本ページは公開RSSをAIで自動要約したものです。レートはTradingView表示の参考値であり、投資判断・取引は自己責任で行ってください。</p>
-  </footer>
-  <script>
-    const CANDIDATES = [
-      {{ symbol: "FX:USDJPY", label: "USD/JPY" }},
-      {{ symbol: "FX:EURJPY", label: "EUR/JPY" }},
-      {{ symbol: "FX:GBPJPY", label: "GBP/JPY" }},
-      {{ symbol: "FX:AUDJPY", label: "AUD/JPY" }},
-      {{ symbol: "FX:EURUSD", label: "EUR/USD" }},
-      {{ symbol: "FX:GBPUSD", label: "GBP/USD" }},
-      {{ symbol: "FX:CHFJPY", label: "CHF/JPY" }},
-      {{ symbol: "FX:CADJPY", label: "CAD/JPY" }},
-    ];
-    const STORAGE_KEY = "fx_pinned_symbols_v1";
-    const DEFAULT_PINS = ["FX:USDJPY", "FX:EURJPY"];
+<div class="layout">
+  <aside>
+    <h2>通貨ピン止め＆判定</h2>
+    <div id="picker"></div>
+    <button id="addBtn" type="button" style="margin-top:8px;width:100%;padding:8px;">選択を追加</button>
+    <div id="pinnedChips" class="chips"></div>
+    <div id="stanceDetail" class="stance-box"></div>
+  </aside>
+  <main>
+    <h1>EA稼働・停止判定ダッシュボード</h1>
+    <div class="meta">更新: {updated} JST ｜ {note}</div>
+    <div id="tvContainer" style="height:360px;margin:14px 0;"></div>
+    <section class="stance-box">
+      <strong>本日の要約</strong>
+      <ul>{summary_lis}</ul>
+    </section>
+    <section>{news_cards}</section>
+    <footer>
+      ※本ツールはEA運用リスクの参考情報（投資助言ではありません）。最終判断は自己責任で行ってください。
+    </footer>
+  </main>
+</div>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+const PAIRS = {signal_json_str};
+const STORAGE_KEY = "fx_pinned_pairs_v1";
+const TV_MAP = {{ "USD/JPY": "FX_IDC:USDJPY", "EUR/JPY": "FX_IDC:EURJPY", "EUR/USD": "FX_IDC:EURUSD", "GBP/JPY": "FX_IDC:GBPJPY" }};
+const BADGE = {{ NORMAL: "🟢", CAUTION: "🟡", PAUSE: "🔴" }};
 
-    let pinned = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!Array.isArray(pinned) || pinned.length === 0) pinned = [...DEFAULT_PINS];
-    let activeSymbol = pinned[0];
+let pinned = JSON.parse(localStorage.getItem(STORAGE_KEY) || '["USD/JPY","EUR/JPY","EUR/USD"]');
+let activePair = pinned[0] || "USD/JPY";
 
-    function savePins() {{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(pinned));
-    }}
+function renderPicker() {{
+  const el = document.getElementById("picker");
+  el.innerHTML = Object.keys(PAIRS).map(p =>
+    `<label style="display:block;margin:4px 0;"><input type="checkbox" value="${{p}}" ${{pinned.includes(p) ? "checked" : ""}}> ${{p}}</label>`
+  ).join("");
+}}
 
-    function renderPicker() {{
-      const el = document.getElementById("picker-grid");
-      el.innerHTML = CANDIDATES.map((c) => {{
-        const checked = pinned.includes(c.symbol) ? "checked" : "";
-        return `<label class="picker-item"><input type="checkbox" value="${{c.symbol}}" ${{checked}} />${{c.label}}</label>`;
-      }}).join("");
-    }}
+function renderChart(pair) {{
+  const box = document.getElementById("tvContainer");
+  box.innerHTML = '<div id="tv_widget" style="height:100%;"></div>';
+  new TradingView.widget({{
+    autosize: true,
+    symbol: TV_MAP[pair] || "FX_IDC:USDJPY",
+    interval: "60",
+    timezone: "Asia/Tokyo",
+    theme: "dark",
+    style: "1",
+    container_id: "tv_widget"
+  }});
+}}
 
-    function renderChart(symbol) {{
-      const host = document.getElementById("tv-chart-host");
-      const encoded = encodeURIComponent(symbol);
-      const src = `https://s.tradingview.com/widgetembed/?frameElementId=tv_mini&symbol=${{encoded}}&interval=60&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=0f172a&theme=dark&style=1&timezone=Asia%2FTokyo&locale=ja`;
-      host.innerHTML = `
-        <iframe
-          src="${{src}}"
-          style="width:100%;height:240px;border:0;display:block;"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          title="${{symbol}} チャート"
-        ></iframe>
-      `;
-    }}
+function renderStance(pair) {{
+  const info = PAIRS[pair];
+  const el = document.getElementById("stanceDetail");
+  if (!info) return;
+  el.innerHTML = `<div><strong>${{BADGE[info.stance] || ""}} ${{pair}}：${{info.stance}}</strong>（スコア ${{info.risk_score}}）</div>` +
+    `<ul style="margin:6px 0 0 18px;padding:0;">${{info.reasons.map(r => `<li>${{r}}</li>`).join("")}}</ul>`;
+}}
 
-    function renderPinned() {{
-      const el = document.getElementById("pinned-list");
-      if (!pinned.length) {{
-        el.innerHTML = `<span class="pin-label">下から通貨を選んで追加してください</span>`;
+function renderChips() {{
+  const el = document.getElementById("pinnedChips");
+  el.innerHTML = pinned.map(p => {{
+    const st = PAIRS[p]?.stance || "CAUTION";
+    return `<span class="chip ${{p === activePair ? "active" : ""}}" data-pair="${{p}}">${{BADGE[st]}} ${{p}}<button type="button" data-remove="${{p}}">×</button></span>`;
+  }}).join("");
+  el.querySelectorAll(".chip").forEach(chip => {{
+    chip.addEventListener("click", (e) => {{
+      if (e.target.dataset.remove) {{
+        pinned = pinned.filter(x => x !== e.target.dataset.remove);
+        if (activePair === e.target.dataset.remove) activePair = pinned[0] || "USD/JPY";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pinned));
+        renderAll();
         return;
       }}
-      el.innerHTML = pinned.map((sym) => {{
-        const found = CANDIDATES.find((c) => c.symbol === sym);
-        const label = found ? found.label : sym;
-        const ring = sym === activeSymbol ? 'style="outline:2px solid #f8fafc;"' : "";
-        return `
-          <span class="pin-chip" ${{ring}} data-sym="${{sym}}">
-            <span style="cursor:pointer;" onclick="selectPin('${{sym}}')">${{label}}</span>
-            <button type="button" aria-label="${{label}}を外す" onclick="removePin('${{sym}}')">×</button>
-          </span>
-        `;
-      }}).join("");
-    }}
-
-    window.selectPin = function(sym) {{
-      activeSymbol = sym;
-      renderPinned();
-      renderChart(sym);
-    }};
-
-    window.removePin = function(sym) {{
-      pinned = pinned.filter((s) => s !== sym);
-      if (activeSymbol === sym) activeSymbol = pinned[0] || "FX:USDJPY";
-      savePins();
-      renderPinned();
-      renderPicker();
-      renderChart(activeSymbol);
-    }};
-
-    document.getElementById("add-pins-btn").addEventListener("click", () => {{
-      const checked = Array.from(document.querySelectorAll("#picker-grid input:checked")).map((i) => i.value);
-      pinned = Array.from(new Set([...pinned, ...checked]));
-      if (!pinned.includes(activeSymbol)) activeSymbol = pinned[0] || "FX:USDJPY";
-      savePins();
-      renderPinned();
-      renderChart(activeSymbol);
+      activePair = chip.dataset.pair;
+      renderAll();
     }});
+  }});
+}}
 
-    document.getElementById("reset-pins-btn").addEventListener("click", () => {{
-      pinned = [...DEFAULT_PINS];
-      activeSymbol = pinned[0];
-      savePins();
-      renderPinned();
-      renderPicker();
-      renderChart(activeSymbol);
-    }});
+function renderAll() {{
+  renderPicker();
+  renderChips();
+  renderStance(activePair);
+  renderChart(activePair);
+}}
 
-    renderPinned();
-    renderPicker();
-    renderChart(activeSymbol);
-  </script>
+document.getElementById("addBtn").addEventListener("click", () => {{
+  const checked = [...document.querySelectorAll("#picker input:checked")].map(i => i.value);
+  pinned = checked.length ? checked : ["USD/JPY"];
+  if (!pinned.includes(activePair)) activePair = pinned[0];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(pinned));
+  renderAll();
+}});
+
+renderAll();
+</script>
 </body>
-</html>
-"""
-    os.makedirs("docs", exist_ok=True)
-    with open("docs/index.html", "w", encoding="utf-8") as f:
-        f.write(page)
+</html>"""
+    (DOCS / "index.html").write_text(template, encoding="utf-8")
+
 
 if __name__ == "__main__":
-    entries = fetch_fx_entries()
-    if entries:
-        summarized = summarize_fx_entries(entries)
-        generate_html(summarized)
-        print(f"{len(summarized)}件の為替ニュースを更新しました。")
-    else:
-        print("RSSからニュースを取得できませんでした。")
+    main()
