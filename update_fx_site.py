@@ -19,9 +19,44 @@ HISTORY_DIR = DOCS / "history"
 PAIRS = ["USD/JPY", "EUR/JPY", "EUR/USD", "GBP/JPY"]
 RSS_FEEDS = [
     ("Investing.com", "https://www.investing.com/rss/news_1.rss"),
-    ("ActionForex", "https://www.actionforex.com/feed"),
     ("ForexCrunch", "https://www.forexcrunch.com/feed"),
 ]
+
+# 主要イベントカレンダー（必要に応じて年次で更新・追記する固定ガード表：MM-DD -> 名称）
+MAJOR_EVENTS_MMDD = {
+    "01-09": "US NFP (参考)",
+    "01-13": "US CPI (参考)",
+    "01-28": "FOMC (参考)",
+    "02-06": "US NFP (参考)",
+    "02-11": "US CPI (参考)",
+    "03-06": "US NFP (参考)",
+    "03-11": "US CPI (参考)",
+    "03-18": "FOMC (参考)",
+    "04-03": "US NFP (参考)",
+    "04-10": "US CPI (参考)",
+    "05-01": "US NFP (参考)",
+    "05-06": "FOMC (参考)",
+    "05-12": "US CPI (参考)",
+    "06-05": "US NFP (参考)",
+    "06-10": "US CPI (参考)",
+    "06-17": "FOMC (参考)",
+    "07-02": "US NFP (参考)",
+    "07-14": "US CPI (参考)",
+    "07-29": "FOMC (参考)",
+    "08-07": "US NFP (参考)",
+    "08-12": "US CPI (参考)",
+    "09-04": "US NFP (参考)",
+    "09-10": "US CPI (参考)",
+    "09-16": "FOMC (参考)",
+    "10-02": "US NFP (参考)",
+    "10-13": "US CPI (参考)",
+    "10-28": "FOMC (参考)",
+    "11-06": "US NFP (参考)",
+    "11-10": "US CPI (参考)",
+    "12-04": "US NFP (参考)",
+    "12-09": "US CPI (参考)",
+    "12-16": "FOMC (参考)",
+}
 
 HIGH_IMPACT_KEYWORDS = [
     "fomc", "fed", "powell", "cpi", "nfp", "nonfarm", "payroll",
@@ -42,7 +77,7 @@ EXCLUDED_MODEL_TOKENS = (
     "veo",
     "live",
     "aqa",
-    "image-gen",
+    "image",
 )
 
 
@@ -134,31 +169,35 @@ def call_gemini_with_retry(prompt: str, max_retries: int = 2) -> dict | None:
                 if e.code in (400, 404):
                     print(f"[WARN] Gemini {e.code} for model={model}, skipping model")
                     break
-                wait = 2 ** attempt
+                wait = min(20, 3 * (2 ** attempt))
                 print(f"[WARN] Gemini ({model}) attempt {attempt + 1}/{max_retries} failed: {e} (sleep {wait}s)")
                 time.sleep(wait)
-            except TimeoutError as e:
-                print(f"[WARN] Gemini ({model}) timeout on attempt {attempt + 1}/{max_retries}: {e}")
-                break
             except Exception as e:
-                msg = str(e)
-                if "timed out" in msg.lower():
-                    print(f"[WARN] Gemini ({model}) read timeout on attempt {attempt + 1}/{max_retries}: {e}")
+                if "timed out" in str(e).lower():
+                    print(f"[WARN] Gemini ({model}) timeout on attempt {attempt + 1}/{max_retries}: {e}")
                     break
-                wait = 2 ** attempt
+                wait = min(20, 3 * (2 ** attempt))
                 print(f"[WARN] Gemini ({model}) attempt {attempt + 1}/{max_retries} failed: {e} (sleep {wait}s)")
                 time.sleep(wait)
     return None
+
 
 def rule_based_layer(items: list[dict], now_jst: dt.datetime) -> dict:
     corpus = " ".join(x["title"].lower() for x in items)
     high_hits = [k for k in HIGH_IMPACT_KEYWORDS if re.search(rf"\b{re.escape(k)}\b", corpus)]
     caution_hits = [k for k in CAUTION_KEYWORDS if re.search(rf"\b{re.escape(k)}\b", corpus)]
 
-    # 第1層: 曜日・時間帯の基本ガード（週末クローズ近辺は停止推奨）
+    # 第1層: 曜日・時間帯・イベントカレンダーガード
     weekend_pause = now_jst.weekday() == 5 and now_jst.hour >= 7
+    sunday_gap_caution = now_jst.weekday() == 6 and now_jst.hour >= 18
+    mmdd = now_jst.strftime("%m-%d")
+    event_name = MAJOR_EVENTS_MMDD.get(mmdd)
 
     base_score = 20 + len(high_hits) * 18 + len(caution_hits) * 7
+    if event_name:
+        base_score = max(base_score, 72)
+    if sunday_gap_caution:
+        base_score = max(base_score, 48)
     if weekend_pause:
         base_score = max(base_score, 85)
     base_score = min(base_score, 95)
@@ -166,6 +205,10 @@ def rule_based_layer(items: list[dict], now_jst: dt.datetime) -> dict:
     reasons = []
     if weekend_pause:
         reasons.append("週末クローズ帯のためEA稼働停止を優先")
+    if sunday_gap_caution:
+        reasons.append("週明け窓開け警戒帯（日曜18時以降）のため慎重判定")
+    if event_name:
+        reasons.append(f"固定カレンダー警戒日: {event_name}")
     if high_hits:
         reasons.append(f"重要イベント/警戒ワード検知: {', '.join(high_hits[:4])}")
     if caution_hits:
@@ -193,6 +236,35 @@ def load_previous_json(path: Path, default: dict) -> dict:
     return default
 
 
+def build_track_record() -> dict:
+    files = sorted(HISTORY_DIR.glob("*.json"))[-30:]
+    counts = {"NORMAL": 0, "CAUTION": 0, "PAUSE": 0}
+    scores = []
+    for fp in files:
+        try:
+            data = json.loads(fp.read_text(encoding="utf-8"))
+            pairs = data.get("pairs") or {}
+            usd = pairs.get("USD/JPY") or {}
+            stance = usd.get("stance")
+            if stance in counts:
+                counts[stance] += 1
+            if isinstance(usd.get("risk_score"), (int, float)):
+                scores.append(float(usd["risk_score"]))
+        except Exception:
+            continue
+
+    total = sum(counts.values())
+    avg_score = round(sum(scores) / len(scores), 1) if scores else 0.0
+    record = {
+        "days_sampled": total,
+        "stance_counts": counts,
+        "avg_risk_score_usdjpy": avg_score,
+        "pause_rate_pct": round((counts["PAUSE"] / total) * 100, 1) if total else 0.0,
+    }
+    (DOCS / "track_record.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    return record
+
+
 def main() -> None:
     DOCS.mkdir(parents=True, exist_ok=True)
     HISTORY_DIR.mkdir(parents=True, exist_ok=True)
@@ -205,7 +277,7 @@ def main() -> None:
     items = fetch_rss_items()
     layer12 = rule_based_layer(items, now_jst)
 
-    headlines_txt = "\n".join(f"- [{x['source']}] {x['title']}" for x in items[:15])
+    headlines_txt = "\n".join(f"- [{x['source']}] {x['title']}" for x in items[:8])
     prompt = (
         "以下の為替ヘッドラインを分析し、ナンピン・レンジ系EAの運用リスクをJSONで返してください。\n"
         '出力形式: {"summary_ja": ["要約3点"], "pair_adjust": {"USD/JPY": 0, "EUR/JPY": 0, "EUR/USD": 0, "GBP/JPY": 0}, "note_ja": "1文"}\n'
@@ -269,10 +341,11 @@ def main() -> None:
         json.dumps(signal_payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
-    render_index_html(signal_payload)
+    track_record = build_track_record()
+    render_index_html(signal_payload, track_record)
 
 
-def render_index_html(payload: dict) -> None:
+def render_index_html(payload: dict, track_record: dict) -> None:
     updated = html.escape(payload["updated_at"][:16].replace("T", " "))
     note = html.escape(payload["note_ja"])
     summary_lis = "\n".join(f"<li>{html.escape(str(s))}</li>" for s in payload["summary_ja"])
@@ -282,6 +355,12 @@ def render_index_html(payload: dict) -> None:
         for n in payload["news"]
     )
     signal_json_str = json.dumps(payload["pairs"], ensure_ascii=False)
+    cnt = track_record["stance_counts"]
+    tr_html = (
+        f"直近{track_record['days_sampled']}日（USD/JPY基準）: "
+        f"🟢 NORMAL {cnt['NORMAL']} / 🟡 CAUTION {cnt['CAUTION']} / 🔴 PAUSE {cnt['PAUSE']} "
+        f"（停止率 {track_record['pause_rate_pct']}% / 平均スコア {track_record['avg_risk_score_usdjpy']}）"
+    )
 
     template = f"""<!doctype html>
 <html lang="ja">
@@ -302,6 +381,8 @@ def render_index_html(payload: dict) -> None:
   .news-card {{ background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 10px; }}
   .news-card a {{ color: #7dd3fc; text-decoration: none; }}
   .meta {{ font-size: 12px; color: #94a3b8; margin-bottom: 4px; }}
+  .cta-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }}
+  .cta-card {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; }}
   footer {{ margin-top: 28px; font-size: 12px; color: #94a3b8; border-top: 1px solid #334155; padding-top: 12px; }}
   @media (max-width: 820px) {{ .layout {{ grid-template-columns: 1fr; }} }}
 </style>
@@ -314,6 +395,10 @@ def render_index_html(payload: dict) -> None:
     <button id="addBtn" type="button" style="margin-top:8px;width:100%;padding:8px;">選択を追加</button>
     <div id="pinnedChips" class="chips"></div>
     <div id="stanceDetail" class="stance-box"></div>
+    <div class="stance-box">
+      <strong>検証ログ（蓄積中）</strong>
+      <div class="meta" style="margin-top:6px;">{html.escape(tr_html)}</div>
+    </div>
   </aside>
   <main>
     <h1>EA稼働・停止判定ダッシュボード</h1>
@@ -324,6 +409,11 @@ def render_index_html(payload: dict) -> None:
       <ul>{summary_lis}</ul>
     </section>
     <section>{news_cards}</section>
+    <section class="cta-grid">
+      <div class="cta-card"><strong>判定基準（ナンピン・レンジ系）</strong><br>🟢 NORMAL（〜41） / 🟡 CAUTION（42〜69） / 🔴 PAUSE（70〜）</div>
+      <div class="cta-card"><strong>運用環境・VPS枠</strong><br>常時稼働EA向けのVPS・検証口座リンクをここに配置予定</div>
+      <div class="cta-card"><strong>通知・会員導線枠</strong><br>日次ダイジェスト／Discord通知プランの案内枠</div>
+    </section>
     <footer>
       ※本ツールはEA運用リスクの参考情報（投資助言ではありません）。最終判断は自己責任で行ってください。
     </footer>
