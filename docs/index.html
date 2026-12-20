@@ -32,13 +32,13 @@
   </aside>
   <main>
     <h1>EA稼働・停止判定ダッシュボード</h1>
-    <div class="meta">更新: 2026-12-20 23:07 JST ｜ Gemini補助（gemini-flash-lite-latest）: 米ドルの底堅さと金利差への意識からトレンドが継続しやすく、レンジ系EAにとっては逆張りポジションの含み損拡大リスクに警戒が必要です。</div>
+    <div class="meta">更新: 2026-12-20 23:12 JST ｜ Gemini補助（gemini-flash-lite-latest）: 米ドルの方向感が不安定で金利動向に左右されやすいため、クロス円やドルストレートのナンピン・レンジ系EAはトレンド発生時の含み損拡大に警戒が必要です。</div>
     <div id="tvContainer" style="height:360px;margin:14px 0;"></div>
     <section class="stance-box">
       <strong>本日の要約</strong>
-      <ul><li>FRBの利下げ期待後退やインフレ懸念を背景に、米ドルが主要通貨に対して総じて強含んだ。</li>
-<li>欧州や英国の政策金利決定を受け、ユーロやポンドは一時的に上昇する場面があった。</li>
-<li>株式市場の動向や米金利の変動が為替相場の方向性に影響を与え、トレンドが出やすい状況となった。</li></ul>
+      <ul><li>FRBのタカ派姿勢や金利上昇観測を背景に米ドルの強さが意識される展開となった。</li>
+<li>欧州や英国の利下げ・金融政策決定がユーロやポンドの相場変動要因として働いた。</li>
+<li>株式市場の動向や米金利の変動に連動して、ドルの上昇一服や小幅な調整もみられた。</li></ul>
     </section>
     <section><article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/asia-fx-yen-holds-gains-after-boj-hike-as-dollar-eyes-eighth-weekly-advance-5094170" target="_blank" rel="noopener">Dollar reigns supreme in week marked by Europe, UK, and Japan rate decisions</a></article>
 <article class="news-card"><div class="meta">Investing.com</div><a href="https://www.investing.com/news/forex-news/loonie-rises-on-betterthanexpected-retail-sales-but-set-for-a-weekly-loss-5095545" target="_blank" rel="noopener">Loonie rises on better-than-expected retail sales, but set for a weekly loss</a></article>
@@ -59,7 +59,7 @@
 </div>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
-const PAIRS = {"USD/JPY": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/JPY": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/USD": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "GBP/JPY": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}};
+const PAIRS = {"USD/JPY": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/JPY": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "EUR/USD": {"stance": "PAUSE", "risk_score": 87, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}, "GBP/JPY": {"stance": "PAUSE", "risk_score": 88, "regime": "HIGH_VOL", "reasons": ["重要イベント/警戒ワード検知: fed, ecb, rate hike", "ボラ注意ワード: inflation, retail sales"]}};
 const STORAGE_KEY = "fx_pinned_pairs_v1";
 const TV_MAP = { "USD/JPY": "FX_IDC:USDJPY", "EUR/JPY": "FX_IDC:EURJPY", "EUR/USD": "FX_IDC:EURUSD", "GBP/JPY": "FX_IDC:GBPJPY" };
 const BADGE = { NORMAL: "🟢", CAUTION: "🟡", PAUSE: "🔴" };
