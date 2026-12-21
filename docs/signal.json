@@ -1,51 +1,69 @@
 {
-  "updated_at": "2026-12-21T09:54:38.012255+09:00",
+  "updated_at": "2026-12-22T07:29:57.204339+09:00",
   "ea_profile": "grid_range_conservative",
-  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米国の強気な金融政策と欧州の利下げ方針によるドル高圧力が強いため、ナンピン・レンジ系EAではトレンド逆行時の含み損拡大に十分な警戒が必要です。",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: ドルの上値が重くなる一方でインフレ懸念や金利高が意識されており、レンジ相場を形成しやすいためポジション管理に注意が必要です。",
   "summary_ja": [
-    "FRBのタカ派姿勢や利下げ期待の後退によりドルが全般的に優勢となっている",
-    "欧州や英国の利下げ決定を受けて、ユーロやポンドは一時上昇するも上値は重い展開",
-    "米金利の上昇やインフレ懸念が継続しており、円や主要通貨ペアへの影響に注意が必要"
+    "米ドルの歴史的な連騰記録が一旦停止し、利益確定や調整の動きが見られる。",
+    "欧州・英国・日本の金融政策決定を通過し、主要通貨に対してドルが一時的に軟化している。",
+    "米金利の高止まりやインフレ懸念は根強く、株価の急上昇と相まって相場は方向感を模索している。"
   ],
   "pairs": {
     "USD/JPY": {
-      "stance": "PAUSE",
-      "risk_score": 87,
-      "regime": "HIGH_VOL",
+      "stance": "CAUTION",
+      "risk_score": 69,
+      "regime": "TREND_WATCH",
       "reasons": [
-        "重要イベント/警戒ワード検知: fed, ecb, rate hike",
+        "重要イベント/警戒ワード検知: fed, ecb",
         "ボラ注意ワード: inflation, retail sales"
       ]
     },
     "EUR/JPY": {
       "stance": "PAUSE",
-      "risk_score": 87,
+      "risk_score": 70,
       "regime": "HIGH_VOL",
       "reasons": [
-        "重要イベント/警戒ワード検知: fed, ecb, rate hike",
+        "重要イベント/警戒ワード検知: fed, ecb",
         "ボラ注意ワード: inflation, retail sales"
       ]
     },
     "EUR/USD": {
       "stance": "PAUSE",
-      "risk_score": 87,
+      "risk_score": 70,
       "regime": "HIGH_VOL",
       "reasons": [
-        "重要イベント/警戒ワード検知: fed, ecb, rate hike",
+        "重要イベント/警戒ワード検知: fed, ecb",
         "ボラ注意ワード: inflation, retail sales"
       ]
     },
     "GBP/JPY": {
       "stance": "PAUSE",
-      "risk_score": 87,
+      "risk_score": 70,
       "regime": "HIGH_VOL",
       "reasons": [
-        "重要イベント/警戒ワード検知: fed, ecb, rate hike",
+        "重要イベント/警戒ワード検知: fed, ecb",
         "ボラ注意ワード: inflation, retail sales"
       ]
     }
   },
   "news": [
+    {
+      "source": "Investing.com",
+      "title": "Dollar pauses relentless rally after longest weekly win streak since November 2024",
+      "link": "https://www.investing.com/news/forex-news/asian-currencies-mixed-as-dollar-retreats-korean-won-remains-under-pressure-5097459",
+      "pub": "2026-12-21 20:46:01"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Loonie kicks off the week on a positive note amid dip in the U.S. dollar",
+      "link": "https://www.investing.com/news/forex-news/loonie-kicks-off-the-week-on-a-positive-note-amid-dip-in-the-us-dollar-5098757",
+      "pub": "2026-12-21 19:45:47"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Sterling today: Pound edges up as dollar eases into holiday week",
+      "link": "https://www.investing.com/news/forex-news/sterling-today-pound-edges-up-as-dollar-eases-into-holiday-week-5097738",
+      "pub": "2026-12-21 10:42:09"
+    },
     {
       "source": "Investing.com",
       "title": "Dollar reigns supreme in week marked by Europe, UK, and Japan rate decisions",
@@ -77,22 +95,10 @@
       "pub": "2026-12-17 14:26:14"
     },
     {
-      "source": "Investing.com",
-      "title": "Crypto thefts double to $10 billion in 2026 after record Binance heist, researchers say",
-      "link": "https://www.investing.com/news/forex-news/crypto-thefts-double-to-10-billion-in-2026-after-record-binance-heist-researchers-say-5092916",
-      "pub": "2026-12-17 14:26:04"
-    },
-    {
-      "source": "Investing.com",
-      "title": "Citi sees USD/JPY falling to ¥145 by end of 2027",
-      "link": "https://www.investing.com/news/forex-news/citi-sees-usdjpy-falling-to-145-by-end-of-2027-93CH-5091958",
-      "pub": "2026-12-17 09:42:25"
-    },
-    {
-      "source": "Investing.com",
-      "title": "Dollar jumps amid elevated Fed rate hike expectations, weighs on euro and sterling",
-      "link": "https://www.investing.com/news/forex-news/asia-fx-weakens-as-dollar-holds-at-21mth-peak-on-rate-hike-bets-5088908",
-      "pub": "2026-12-16 20:49:22"
+      "source": "ForexCrunch",
+      "title": "SEC proposal would keep broker-held Bitcoin outside investor protection law",
+      "link": "https://www.forexcrunch.com/blog/2026/12/21/sec-proposal-bitcoin-brokers-outside-sipa-protection/",
+      "pub": "Mon, 21 Dec 2026 01:15:33 +0000"
     },
     {
       "source": "ForexCrunch",
@@ -111,12 +117,6 @@
       "title": "EU warns Poland and Romania of court action over unfinished MiCA crypto rules",
       "link": "https://www.forexcrunch.com/blog/2026/12/18/eu-warns-poland-romania-mica-infringement/",
       "pub": "Fri, 18 Dec 2026 03:50:21 +0000"
-    },
-    {
-      "source": "ForexCrunch",
-      "title": "Strategy’s $5B buyback could leave half its original STRC shares",
-      "link": "https://www.forexcrunch.com/blog/2026/12/17/strategy-5b-buyback-could-halve-strc-share-count/",
-      "pub": "Thu, 17 Dec 2026 03:35:32 +0000"
     }
   ]
 }
