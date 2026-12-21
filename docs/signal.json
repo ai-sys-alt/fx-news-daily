@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-20T23:32:47.155709+09:00",
+  "updated_at": "2026-12-21T09:54:38.012255+09:00",
   "ea_profile": "grid_range_conservative",
-  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米国の金利上昇とドル高基調が強いため、ドルストレートやクロス円での逆張りナンピン・レンジ系EAはトレンド方向への逆行リスクに警戒が必要です。",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米国の強気な金融政策と欧州の利下げ方針によるドル高圧力が強いため、ナンピン・レンジ系EAではトレンド逆行時の含み損拡大に十分な警戒が必要です。",
   "summary_ja": [
-    "米国の利上げ期待と金利上昇によりドルが全般的に優勢な展開となっている。",
-    "欧州や英国の政策金利発表を受け、ユーロやポンドは一時上昇するも上値は重い。",
-    "FRBのタカ派姿勢と長期化するインフレ懸念がドル買いを後押ししている。"
+    "FRBのタカ派姿勢や利下げ期待の後退によりドルが全般的に優勢となっている",
+    "欧州や英国の利下げ決定を受けて、ユーロやポンドは一時上昇するも上値は重い展開",
+    "米金利の上昇やインフレ懸念が継続しており、円や主要通貨ペアへの影響に注意が必要"
   ],
   "pairs": {
     "USD/JPY": {
@@ -13,7 +13,6 @@
       "risk_score": 87,
       "regime": "HIGH_VOL",
       "reasons": [
-        "週明け窓開け警戒帯（日曜18時以降）のため慎重判定",
         "重要イベント/警戒ワード検知: fed, ecb, rate hike",
         "ボラ注意ワード: inflation, retail sales"
       ]
@@ -23,7 +22,6 @@
       "risk_score": 87,
       "regime": "HIGH_VOL",
       "reasons": [
-        "週明け窓開け警戒帯（日曜18時以降）のため慎重判定",
         "重要イベント/警戒ワード検知: fed, ecb, rate hike",
         "ボラ注意ワード: inflation, retail sales"
       ]
@@ -33,7 +31,6 @@
       "risk_score": 87,
       "regime": "HIGH_VOL",
       "reasons": [
-        "週明け窓開け警戒帯（日曜18時以降）のため慎重判定",
         "重要イベント/警戒ワード検知: fed, ecb, rate hike",
         "ボラ注意ワード: inflation, retail sales"
       ]
@@ -43,7 +40,6 @@
       "risk_score": 87,
       "regime": "HIGH_VOL",
       "reasons": [
-        "週明け窓開け警戒帯（日曜18時以降）のため慎重判定",
         "重要イベント/警戒ワード検知: fed, ecb, rate hike",
         "ボラ注意ワード: inflation, retail sales"
       ]

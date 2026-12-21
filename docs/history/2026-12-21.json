@@ -1,0 +1,122 @@
+{
+  "updated_at": "2026-12-21T09:54:38.012255+09:00",
+  "ea_profile": "grid_range_conservative",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米国の強気な金融政策と欧州の利下げ方針によるドル高圧力が強いため、ナンピン・レンジ系EAではトレンド逆行時の含み損拡大に十分な警戒が必要です。",
+  "summary_ja": [
+    "FRBのタカ派姿勢や利下げ期待の後退によりドルが全般的に優勢となっている",
+    "欧州や英国の利下げ決定を受けて、ユーロやポンドは一時上昇するも上値は重い展開",
+    "米金利の上昇やインフレ懸念が継続しており、円や主要通貨ペアへの影響に注意が必要"
+  ],
+  "pairs": {
+    "USD/JPY": {
+      "stance": "PAUSE",
+      "risk_score": 87,
+      "regime": "HIGH_VOL",
+      "reasons": [
+        "重要イベント/警戒ワード検知: fed, ecb, rate hike",
+        "ボラ注意ワード: inflation, retail sales"
+      ]
+    },
+    "EUR/JPY": {
+      "stance": "PAUSE",
+      "risk_score": 87,
+      "regime": "HIGH_VOL",
+      "reasons": [
+        "重要イベント/警戒ワード検知: fed, ecb, rate hike",
+        "ボラ注意ワード: inflation, retail sales"
+      ]
+    },
+    "EUR/USD": {
+      "stance": "PAUSE",
+      "risk_score": 87,
+      "regime": "HIGH_VOL",
+      "reasons": [
+        "重要イベント/警戒ワード検知: fed, ecb, rate hike",
+        "ボラ注意ワード: inflation, retail sales"
+      ]
+    },
+    "GBP/JPY": {
+      "stance": "PAUSE",
+      "risk_score": 87,
+      "regime": "HIGH_VOL",
+      "reasons": [
+        "重要イベント/警戒ワード検知: fed, ecb, rate hike",
+        "ボラ注意ワード: inflation, retail sales"
+      ]
+    }
+  },
+  "news": [
+    {
+      "source": "Investing.com",
+      "title": "Dollar reigns supreme in week marked by Europe, UK, and Japan rate decisions",
+      "link": "https://www.investing.com/news/forex-news/asia-fx-yen-holds-gains-after-boj-hike-as-dollar-eyes-eighth-weekly-advance-5094170",
+      "pub": "2026-12-18 21:56:48"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Loonie rises on better-than-expected retail sales, but set for a weekly loss",
+      "link": "https://www.investing.com/news/forex-news/loonie-rises-on-betterthanexpected-retail-sales-but-set-for-a-weekly-loss-5095545",
+      "pub": "2026-12-18 20:18:14"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Dollar rally halts amid surge in stocks; euro, pound rise after rate decisions",
+      "link": "https://www.investing.com/news/forex-news/dollar-steadies-near-21mth-high-asia-fx-flat-as-cbank-meetings-loom-5091601",
+      "pub": "2026-12-17 22:00:33"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Canadian dollar set for best day in over two weeks as greenback halts rally",
+      "link": "https://www.investing.com/news/forex-news/canadian-dollar-set-for-best-day-in-over-two-weeks-as-greenback-halts-rally-5093359",
+      "pub": "2026-12-17 19:49:18"
+    },
+    {
+      "source": "Investing.com",
+      "title": "U.S. yields hit 1-week highs as Fed hawks, ECB hike fuel prolonged inflation fear",
+      "link": "https://www.investing.com/news/forex-news/euro-yields-hold-steady-ahead-of-expected-ecb-boe-rate-hikes-5091906",
+      "pub": "2026-12-17 14:26:14"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Crypto thefts double to $10 billion in 2026 after record Binance heist, researchers say",
+      "link": "https://www.investing.com/news/forex-news/crypto-thefts-double-to-10-billion-in-2026-after-record-binance-heist-researchers-say-5092916",
+      "pub": "2026-12-17 14:26:04"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Citi sees USD/JPY falling to ¥145 by end of 2027",
+      "link": "https://www.investing.com/news/forex-news/citi-sees-usdjpy-falling-to-145-by-end-of-2027-93CH-5091958",
+      "pub": "2026-12-17 09:42:25"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Dollar jumps amid elevated Fed rate hike expectations, weighs on euro and sterling",
+      "link": "https://www.investing.com/news/forex-news/asia-fx-weakens-as-dollar-holds-at-21mth-peak-on-rate-hike-bets-5088908",
+      "pub": "2026-12-16 20:49:22"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "Short squeeze fuelled Ethereum’s rebound: $160M in shorts liquidated",
+      "link": "https://www.forexcrunch.com/blog/2026/12/20/ethereum-rebound-short-squeeze-160m-liquidated/",
+      "pub": "Sun, 20 Dec 2026 00:55:24 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "Binance Sets March 2027 Deadline for Single-Use Cold-Wallet Addresses",
+      "link": "https://www.forexcrunch.com/blog/2026/12/19/binance-post-quantum-roadmap-single-use-cold-wallets-2027/",
+      "pub": "Sat, 19 Dec 2026 04:10:30 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "EU warns Poland and Romania of court action over unfinished MiCA crypto rules",
+      "link": "https://www.forexcrunch.com/blog/2026/12/18/eu-warns-poland-romania-mica-infringement/",
+      "pub": "Fri, 18 Dec 2026 03:50:21 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "Strategy’s $5B buyback could leave half its original STRC shares",
+      "link": "https://www.forexcrunch.com/blog/2026/12/17/strategy-5b-buyback-could-halve-strc-share-count/",
+      "pub": "Thu, 17 Dec 2026 03:35:32 +0000"
+    }
+  ]
+}
