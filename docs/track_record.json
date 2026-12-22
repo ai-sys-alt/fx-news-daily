@@ -1,10 +1,10 @@
 {
-  "days_sampled": 3,
+  "days_sampled": 4,
   "stance_counts": {
-    "NORMAL": 0,
+    "NORMAL": 1,
     "CAUTION": 1,
     "PAUSE": 2
   },
-  "avg_risk_score_usdjpy": 81.0,
-  "pause_rate_pct": 66.7
+  "avg_risk_score_usdjpy": 69.2,
+  "pause_rate_pct": 50.0
 }

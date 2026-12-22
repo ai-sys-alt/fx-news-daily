@@ -1,0 +1,118 @@
+{
+  "updated_at": "2026-12-23T07:30:07.740277+09:00",
+  "ea_profile": "grid_range_conservative",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米インフレ指標の発表前でドルの上値が重くなっており、レンジ系EAにとってはトレンド継続リスクが一時的に低下する局面です。",
+  "summary_ja": [
+    "米ドルの上昇が一服し、重要な米インフレ発表を控えて様子見ムードが広がっている",
+    "ポンドはドル安を背景に底堅い動きを見せている",
+    "バンク・オブ・アメリカがEUR/USDの反発の可能性を指摘している"
+  ],
+  "pairs": {
+    "USD/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 34,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "ボラ注意ワード: inflation, gdp"
+      ]
+    },
+    "EUR/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 34,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "ボラ注意ワード: inflation, gdp"
+      ]
+    },
+    "EUR/USD": {
+      "stance": "NORMAL",
+      "risk_score": 35,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "ボラ注意ワード: inflation, gdp"
+      ]
+    },
+    "GBP/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 34,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "ボラ注意ワード: inflation, gdp"
+      ]
+    }
+  },
+  "news": [
+    {
+      "source": "Investing.com",
+      "title": "Bitcoin rises 6% to $47,580",
+      "link": "https://www.investing.com/news/forex-news/bitcoin-rises-6-to-47580-5101284",
+      "pub": "2026-12-22 22:12:25"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Dollar flat near 21-month high a day ahead of key U.S. inflation data",
+      "link": "https://www.investing.com/news/forex-news/asian-currencies-mixed-as-dollar-holds-near-21month-high-won-reverses-gains-5099481",
+      "pub": "2026-12-22 20:15:50"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Canadian dollar steadies after three-day rally as oil, U.S. rate outlook weigh",
+      "link": "https://www.investing.com/news/forex-news/canadian-dollar-steadies-after-threeday-rally-as-oil-us-rate-outlook-weigh-5100628",
+      "pub": "2026-12-22 16:02:09"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Sterling today: Pound edges up before U.S. inflation data, shrugs off GDP revision",
+      "link": "https://www.investing.com/news/forex-news/sterling-today-pound-edges-up-before-us-inflation-data-shrugs-off-gdp-revision-5099843",
+      "pub": "2026-12-22 10:24:09"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Bank of America flags a potential rebound in the EUR/USD",
+      "link": "https://www.investing.com/news/forex-news/bank-of-america-flags-a-potential-rebound-in-the-eurusd-93CH-5099768",
+      "pub": "2026-12-22 09:20:35"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Dollar pauses relentless rally after longest weekly win streak since November 2024",
+      "link": "https://www.investing.com/news/forex-news/asian-currencies-mixed-as-dollar-retreats-korean-won-remains-under-pressure-5097459",
+      "pub": "2026-12-21 20:46:01"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Loonie kicks off the week on a positive note amid dip in the U.S. dollar",
+      "link": "https://www.investing.com/news/forex-news/loonie-kicks-off-the-week-on-a-positive-note-amid-dip-in-the-us-dollar-5098757",
+      "pub": "2026-12-21 19:45:47"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Sterling today: Pound edges up as dollar eases into holiday week",
+      "link": "https://www.investing.com/news/forex-news/sterling-today-pound-edges-up-as-dollar-eases-into-holiday-week-5097738",
+      "pub": "2026-12-21 10:42:09"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "House passes DEATH BETS Act as states and CFTC fight over prediction markets",
+      "link": "https://www.forexcrunch.com/blog/2026/12/22/house-passes-death-bets-act-prediction-markets/",
+      "pub": "Tue, 22 Dec 2026 02:20:25 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "SEC proposal would keep broker-held Bitcoin outside investor protection law",
+      "link": "https://www.forexcrunch.com/blog/2026/12/21/sec-proposal-bitcoin-brokers-outside-sipa-protection/",
+      "pub": "Mon, 21 Dec 2026 01:15:33 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "Short squeeze fuelled Ethereum’s rebound: $160M in shorts liquidated",
+      "link": "https://www.forexcrunch.com/blog/2026/12/20/ethereum-rebound-short-squeeze-160m-liquidated/",
+      "pub": "Sun, 20 Dec 2026 00:55:24 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "Binance Sets March 2027 Deadline for Single-Use Cold-Wallet Addresses",
+      "link": "https://www.forexcrunch.com/blog/2026/12/19/binance-post-quantum-roadmap-single-use-cold-wallets-2027/",
+      "pub": "Sat, 19 Dec 2026 04:10:30 +0000"
+    }
+  ]
+}
