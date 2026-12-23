@@ -1,0 +1,118 @@
+{
+  "updated_at": "2026-12-24T07:30:18.571798+09:00",
+  "ea_profile": "grid_range_conservative",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米インフレ率の上振れによるドル高基調が継続しており、ドルの急変動や逆張りポジションへの片側リスクに注意が必要です。",
+  "summary_ja": [
+    "米国の予想を上回るインフレデータを受けて米ドルが堅調に推移",
+    "ドル高の影響でポンドやカナダドルなど主要通貨が圧迫される展開",
+    "インフレ圧力の持続や金利見通しを背景にドルの高値圏での推移が継続"
+  ],
+  "pairs": {
+    "USD/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 28,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "ボラ注意ワード: inflation"
+      ]
+    },
+    "EUR/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 28,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "ボラ注意ワード: inflation"
+      ]
+    },
+    "EUR/USD": {
+      "stance": "NORMAL",
+      "risk_score": 26,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "ボラ注意ワード: inflation"
+      ]
+    },
+    "GBP/JPY": {
+      "stance": "NORMAL",
+      "risk_score": 27,
+      "regime": "RANGE_OK",
+      "reasons": [
+        "ボラ注意ワード: inflation"
+      ]
+    }
+  },
+  "news": [
+    {
+      "source": "Investing.com",
+      "title": "Latin American currencies mixed as inflation pressures persist",
+      "link": "https://www.investing.com/news/forex-news/latin-american-currencies-mixed-as-inflation-pressures-persist-93CH-5102601",
+      "pub": "2026-12-23 16:03:48"
+    },
+    {
+      "source": "Investing.com",
+      "title": "How Citi sees the U.S. dollar trading next",
+      "link": "https://www.investing.com/news/forex-news/how-citi-sees-the-us-dollar-trading-next-5102550",
+      "pub": "2026-12-23 15:06:18"
+    },
+    {
+      "source": "Investing.com",
+      "title": "U.S. dollar firms after hotter-than-expected inflation data",
+      "link": "https://www.investing.com/news/forex-news/asian-fx-mostly-steady-as-dollar-holds-near-21month-high-ahead-of-us-inflation-5101948",
+      "pub": "2026-12-23 14:39:52"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Sterling today: Pound slips as dollar firms before U.S. inflation data",
+      "link": "https://www.investing.com/news/forex-news/sterling-today-pound-slips-as-dollar-firms-before-us-inflation-data-5102060",
+      "pub": "2026-12-23 10:01:16"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Australia’s Perpetual faces KKR court action over scrapped A$2.18 billion deal",
+      "link": "https://www.investing.com/news/forex-news/australias-perpetual-faces-kkr-court-action-over-scrapped-a218-billion-deal-5101973",
+      "pub": "2026-12-23 06:49:20"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Bitcoin rises 6% to $47,580",
+      "link": "https://www.investing.com/news/forex-news/bitcoin-rises-6-to-47580-5101284",
+      "pub": "2026-12-22 22:12:25"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Dollar flat near 21-month high a day ahead of key U.S. inflation data",
+      "link": "https://www.investing.com/news/forex-news/asian-currencies-mixed-as-dollar-holds-near-21month-high-won-reverses-gains-5099481",
+      "pub": "2026-12-22 20:15:50"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Canadian dollar steadies after three-day rally as oil, U.S. rate outlook weigh",
+      "link": "https://www.investing.com/news/forex-news/canadian-dollar-steadies-after-threeday-rally-as-oil-us-rate-outlook-weigh-5100628",
+      "pub": "2026-12-22 16:02:09"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "Bitcoin slides toward $45,000 as Iran vows to break US naval blockade",
+      "link": "https://www.forexcrunch.com/blog/2026/12/23/bitcoin-slides-toward-45000-as-iran-vows-to-break-us-naval-blockade/",
+      "pub": "Wed, 23 Dec 2026 02:25:54 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "House passes DEATH BETS Act as states and CFTC fight over prediction markets",
+      "link": "https://www.forexcrunch.com/blog/2026/12/22/house-passes-death-bets-act-prediction-markets/",
+      "pub": "Tue, 22 Dec 2026 02:20:25 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "SEC proposal would keep broker-held Bitcoin outside investor protection law",
+      "link": "https://www.forexcrunch.com/blog/2026/12/21/sec-proposal-bitcoin-brokers-outside-sipa-protection/",
+      "pub": "Mon, 21 Dec 2026 01:15:33 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "Short squeeze fuelled Ethereum’s rebound: $160M in shorts liquidated",
+      "link": "https://www.forexcrunch.com/blog/2026/12/20/ethereum-rebound-short-squeeze-160m-liquidated/",
+      "pub": "Sun, 20 Dec 2026 00:55:24 +0000"
+    }
+  ]
+}
