@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-24T07:30:18.571798+09:00",
+  "updated_at": "2026-12-25T07:29:43.894969+09:00",
   "ea_profile": "grid_range_conservative",
-  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米インフレ率の上振れによるドル高基調が継続しており、ドルの急変動や逆張りポジションへの片側リスクに注意が必要です。",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米国の根強いインフレ懸念とドル高基調が継続しており、レンジ系EAの片側ポジションが膨らむリスクに警戒が必要です。",
   "summary_ja": [
-    "米国の予想を上回るインフレデータを受けて米ドルが堅調に推移",
-    "ドル高の影響でポンドやカナダドルなど主要通貨が圧迫される展開",
-    "インフレ圧力の持続や金利見通しを背景にドルの高値圏での推移が継続"
+    "米国の高インフレ懸念と利回り高止まりにより、米ドルが全般的に底堅い推移を見せている。",
+    "インフレ圧力の持続や各国の経済成長への懸念から、主要通貨ペアで方向感の出にくい相場環境となっている。",
+    "米ドル高基調とインフレ指標への警戒感から、クロス円やドルストレートでのレンジブレイク・トレンド発生リスクに注意が必要。"
   ],
   "pairs": {
     "USD/JPY": {
       "stance": "NORMAL",
-      "risk_score": 28,
+      "risk_score": 26,
       "regime": "RANGE_OK",
       "reasons": [
         "ボラ注意ワード: inflation"
@@ -18,7 +18,7 @@
     },
     "EUR/JPY": {
       "stance": "NORMAL",
-      "risk_score": 28,
+      "risk_score": 26,
       "regime": "RANGE_OK",
       "reasons": [
         "ボラ注意ワード: inflation"
@@ -34,7 +34,7 @@
     },
     "GBP/JPY": {
       "stance": "NORMAL",
-      "risk_score": 27,
+      "risk_score": 26,
       "regime": "RANGE_OK",
       "reasons": [
         "ボラ注意ワード: inflation"
@@ -42,6 +42,36 @@
     }
   },
   "news": [
+    {
+      "source": "Investing.com",
+      "title": "Loonie steady as growth worries and firm US dollar restrain gains on Christmas Eve",
+      "link": "https://www.investing.com/news/forex-news/loonie-steady-as-growth-worries-and-firm-us-dollar-restrain-gains-on-christmas-eve-5103966",
+      "pub": "2026-12-24 16:20:09"
+    },
+    {
+      "source": "Investing.com",
+      "title": "RBI sells net $23.8B in forex market in October",
+      "link": "https://www.investing.com/news/forex-news/rbi-sells-net-238b-in-forex-market-in-october-93CH-5103862",
+      "pub": "2026-12-24 13:32:59"
+    },
+    {
+      "source": "Investing.com",
+      "title": "U.S. yields hover above 5% after hitting two-week highs on sticky inflation fears",
+      "link": "https://www.investing.com/news/forex-news/us-yields-hover-above-5-after-hitting-twoweek-highs-on-sticky-inflation-fears-5103843",
+      "pub": "2026-12-24 13:14:44"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Yuan leads gains as trade truce lifts mood; dollar holds firm on sticky inflation",
+      "link": "https://www.investing.com/news/forex-news/asian-currencies-gain-as-dollar-retreats-after-us-inflation-data-won-yuan-lead-5103658",
+      "pub": "2026-12-24 10:26:00"
+    },
+    {
+      "source": "Investing.com",
+      "title": "U.S. dollar firms after hotter-than-expected inflation data",
+      "link": "https://www.investing.com/news/forex-news/asian-fx-mostly-steady-as-dollar-holds-near-21month-high-ahead-of-us-inflation-5101948",
+      "pub": "2026-12-23 22:29:26"
+    },
     {
       "source": "Investing.com",
       "title": "Latin American currencies mixed as inflation pressures persist",
@@ -56,39 +86,15 @@
     },
     {
       "source": "Investing.com",
-      "title": "U.S. dollar firms after hotter-than-expected inflation data",
-      "link": "https://www.investing.com/news/forex-news/asian-fx-mostly-steady-as-dollar-holds-near-21month-high-ahead-of-us-inflation-5101948",
-      "pub": "2026-12-23 14:39:52"
-    },
-    {
-      "source": "Investing.com",
       "title": "Sterling today: Pound slips as dollar firms before U.S. inflation data",
       "link": "https://www.investing.com/news/forex-news/sterling-today-pound-slips-as-dollar-firms-before-us-inflation-data-5102060",
       "pub": "2026-12-23 10:01:16"
     },
     {
-      "source": "Investing.com",
-      "title": "Australia’s Perpetual faces KKR court action over scrapped A$2.18 billion deal",
-      "link": "https://www.investing.com/news/forex-news/australias-perpetual-faces-kkr-court-action-over-scrapped-a218-billion-deal-5101973",
-      "pub": "2026-12-23 06:49:20"
-    },
-    {
-      "source": "Investing.com",
-      "title": "Bitcoin rises 6% to $47,580",
-      "link": "https://www.investing.com/news/forex-news/bitcoin-rises-6-to-47580-5101284",
-      "pub": "2026-12-22 22:12:25"
-    },
-    {
-      "source": "Investing.com",
-      "title": "Dollar flat near 21-month high a day ahead of key U.S. inflation data",
-      "link": "https://www.investing.com/news/forex-news/asian-currencies-mixed-as-dollar-holds-near-21month-high-won-reverses-gains-5099481",
-      "pub": "2026-12-22 20:15:50"
-    },
-    {
-      "source": "Investing.com",
-      "title": "Canadian dollar steadies after three-day rally as oil, U.S. rate outlook weigh",
-      "link": "https://www.investing.com/news/forex-news/canadian-dollar-steadies-after-threeday-rally-as-oil-us-rate-outlook-weigh-5100628",
-      "pub": "2026-12-22 16:02:09"
+      "source": "ForexCrunch",
+      "title": "France’s central bank is already running a €300 billion tokenised commercial paper market",
+      "link": "https://www.forexcrunch.com/blog/2026/12/24/france-tokenised-commercial-paper-pythagore-e300bn/",
+      "pub": "Thu, 24 Dec 2026 02:46:07 +0000"
     },
     {
       "source": "ForexCrunch",
@@ -107,12 +113,6 @@
       "title": "SEC proposal would keep broker-held Bitcoin outside investor protection law",
       "link": "https://www.forexcrunch.com/blog/2026/12/21/sec-proposal-bitcoin-brokers-outside-sipa-protection/",
       "pub": "Mon, 21 Dec 2026 01:15:33 +0000"
-    },
-    {
-      "source": "ForexCrunch",
-      "title": "Short squeeze fuelled Ethereum’s rebound: $160M in shorts liquidated",
-      "link": "https://www.forexcrunch.com/blog/2026/12/20/ethereum-rebound-short-squeeze-160m-liquidated/",
-      "pub": "Sun, 20 Dec 2026 00:55:24 +0000"
     }
   ]
 }
