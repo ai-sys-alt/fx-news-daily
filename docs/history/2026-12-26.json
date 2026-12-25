@@ -1,0 +1,126 @@
+{
+  "updated_at": "2026-12-26T07:30:26.666946+09:00",
+  "ea_profile": "grid_range_conservative",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米国のインフレ持続と金利高を背景にドル買い圧力が強いため、ドルストレートでの逆張り・ナンピン系EAはトレンド方向への偏りに注意が必要です。",
+  "summary_ja": [
+    "米国の高インフレ懸念と利回り高騰を背景に米ドルが堅調に推移しています。",
+    "米中関係の緊張（半導体規制や貿易戦争の懸念）が人民元や関連通貨に影響を与えています。",
+    "年末の薄商いと成長への懸念から各国の通貨は方向感の定まりにくい展開となっています。"
+  ],
+  "pairs": {
+    "USD/JPY": {
+      "stance": "PAUSE",
+      "risk_score": 86,
+      "regime": "HIGH_VOL",
+      "reasons": [
+        "週末クローズ帯のためEA稼働停止を優先",
+        "重要イベント/警戒ワード検知: war",
+        "ボラ注意ワード: inflation"
+      ]
+    },
+    "EUR/JPY": {
+      "stance": "PAUSE",
+      "risk_score": 86,
+      "regime": "HIGH_VOL",
+      "reasons": [
+        "週末クローズ帯のためEA稼働停止を優先",
+        "重要イベント/警戒ワード検知: war",
+        "ボラ注意ワード: inflation"
+      ]
+    },
+    "EUR/USD": {
+      "stance": "PAUSE",
+      "risk_score": 84,
+      "regime": "HIGH_VOL",
+      "reasons": [
+        "週末クローズ帯のためEA稼働停止を優先",
+        "重要イベント/警戒ワード検知: war",
+        "ボラ注意ワード: inflation"
+      ]
+    },
+    "GBP/JPY": {
+      "stance": "PAUSE",
+      "risk_score": 86,
+      "regime": "HIGH_VOL",
+      "reasons": [
+        "週末クローズ帯のためEA稼働停止を優先",
+        "重要イベント/警戒ワード検知: war",
+        "ボラ注意ワード: inflation"
+      ]
+    }
+  },
+  "news": [
+    {
+      "source": "Investing.com",
+      "title": "Chinese yuan weakens as U.S. chip restrictions spur trade war fears",
+      "link": "https://www.investing.com/news/forex-news/chinese-yuan-weakens-as-us-chip-restrictions-spur-trade-war-fears-5104072",
+      "pub": "2026-12-25 08:07:09"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Dollar eases as China trade truce lifts yuan, inflation limits losses",
+      "link": "https://www.investing.com/news/forex-news/asian-currencies-gain-as-dollar-retreats-after-us-inflation-data-won-yuan-lead-5103658",
+      "pub": "2026-12-24 22:26:04"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Loonie steady as growth worries and firm US dollar restrain gains on Christmas Eve",
+      "link": "https://www.investing.com/news/forex-news/loonie-steady-as-growth-worries-and-firm-us-dollar-restrain-gains-on-christmas-eve-5103966",
+      "pub": "2026-12-24 16:20:09"
+    },
+    {
+      "source": "Investing.com",
+      "title": "RBI sells net $23.8B in forex market in October",
+      "link": "https://www.investing.com/news/forex-news/rbi-sells-net-238b-in-forex-market-in-october-93CH-5103862",
+      "pub": "2026-12-24 13:32:59"
+    },
+    {
+      "source": "Investing.com",
+      "title": "U.S. yields hover above 5% after hitting two-week highs on sticky inflation fears",
+      "link": "https://www.investing.com/news/forex-news/us-yields-hover-above-5-after-hitting-twoweek-highs-on-sticky-inflation-fears-5103843",
+      "pub": "2026-12-24 13:14:44"
+    },
+    {
+      "source": "Investing.com",
+      "title": "U.S. dollar firms after hotter-than-expected inflation data",
+      "link": "https://www.investing.com/news/forex-news/asian-fx-mostly-steady-as-dollar-holds-near-21month-high-ahead-of-us-inflation-5101948",
+      "pub": "2026-12-23 22:29:26"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Latin American currencies mixed as inflation pressures persist",
+      "link": "https://www.investing.com/news/forex-news/latin-american-currencies-mixed-as-inflation-pressures-persist-93CH-5102601",
+      "pub": "2026-12-23 16:03:48"
+    },
+    {
+      "source": "Investing.com",
+      "title": "How Citi sees the U.S. dollar trading next",
+      "link": "https://www.investing.com/news/forex-news/how-citi-sees-the-us-dollar-trading-next-5102550",
+      "pub": "2026-12-23 15:06:18"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "21Shares and ProShares to close eight U.S. crypto ETFs by early January 2027",
+      "link": "https://www.forexcrunch.com/blog/2026/12/25/21shares-and-proshares-to-close-eight-u-s-crypto-etfs-by-early-january-2027/",
+      "pub": "Fri, 25 Dec 2026 03:10:26 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "France’s central bank is already running a €300 billion tokenised commercial paper market",
+      "link": "https://www.forexcrunch.com/blog/2026/12/24/france-tokenised-commercial-paper-pythagore-e300bn/",
+      "pub": "Thu, 24 Dec 2026 02:46:07 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "Bitcoin slides toward $45,000 as Iran vows to break US naval blockade",
+      "link": "https://www.forexcrunch.com/blog/2026/12/23/bitcoin-slides-toward-45000-as-iran-vows-to-break-us-naval-blockade/",
+      "pub": "Wed, 23 Dec 2026 02:25:54 +0000"
+    },
+    {
+      "source": "ForexCrunch",
+      "title": "House passes DEATH BETS Act as states and CFTC fight over prediction markets",
+      "link": "https://www.forexcrunch.com/blog/2026/12/22/house-passes-death-bets-act-prediction-markets/",
+      "pub": "Tue, 22 Dec 2026 02:20:25 +0000"
+    }
+  ]
+}

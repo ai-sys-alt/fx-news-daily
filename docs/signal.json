@@ -1,47 +1,67 @@
 {
-  "updated_at": "2026-12-25T07:29:43.894969+09:00",
+  "updated_at": "2026-12-26T07:30:26.666946+09:00",
   "ea_profile": "grid_range_conservative",
-  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米国の根強いインフレ懸念とドル高基調が継続しており、レンジ系EAの片側ポジションが膨らむリスクに警戒が必要です。",
+  "note_ja": "Gemini補助（gemini-flash-lite-latest）: 米国のインフレ持続と金利高を背景にドル買い圧力が強いため、ドルストレートでの逆張り・ナンピン系EAはトレンド方向への偏りに注意が必要です。",
   "summary_ja": [
-    "米国の高インフレ懸念と利回り高止まりにより、米ドルが全般的に底堅い推移を見せている。",
-    "インフレ圧力の持続や各国の経済成長への懸念から、主要通貨ペアで方向感の出にくい相場環境となっている。",
-    "米ドル高基調とインフレ指標への警戒感から、クロス円やドルストレートでのレンジブレイク・トレンド発生リスクに注意が必要。"
+    "米国の高インフレ懸念と利回り高騰を背景に米ドルが堅調に推移しています。",
+    "米中関係の緊張（半導体規制や貿易戦争の懸念）が人民元や関連通貨に影響を与えています。",
+    "年末の薄商いと成長への懸念から各国の通貨は方向感の定まりにくい展開となっています。"
   ],
   "pairs": {
     "USD/JPY": {
-      "stance": "NORMAL",
-      "risk_score": 26,
-      "regime": "RANGE_OK",
+      "stance": "PAUSE",
+      "risk_score": 86,
+      "regime": "HIGH_VOL",
       "reasons": [
+        "週末クローズ帯のためEA稼働停止を優先",
+        "重要イベント/警戒ワード検知: war",
         "ボラ注意ワード: inflation"
       ]
     },
     "EUR/JPY": {
-      "stance": "NORMAL",
-      "risk_score": 26,
-      "regime": "RANGE_OK",
+      "stance": "PAUSE",
+      "risk_score": 86,
+      "regime": "HIGH_VOL",
       "reasons": [
+        "週末クローズ帯のためEA稼働停止を優先",
+        "重要イベント/警戒ワード検知: war",
         "ボラ注意ワード: inflation"
       ]
     },
     "EUR/USD": {
-      "stance": "NORMAL",
-      "risk_score": 26,
-      "regime": "RANGE_OK",
+      "stance": "PAUSE",
+      "risk_score": 84,
+      "regime": "HIGH_VOL",
       "reasons": [
+        "週末クローズ帯のためEA稼働停止を優先",
+        "重要イベント/警戒ワード検知: war",
         "ボラ注意ワード: inflation"
       ]
     },
     "GBP/JPY": {
-      "stance": "NORMAL",
-      "risk_score": 26,
-      "regime": "RANGE_OK",
+      "stance": "PAUSE",
+      "risk_score": 86,
+      "regime": "HIGH_VOL",
       "reasons": [
+        "週末クローズ帯のためEA稼働停止を優先",
+        "重要イベント/警戒ワード検知: war",
         "ボラ注意ワード: inflation"
       ]
     }
   },
   "news": [
+    {
+      "source": "Investing.com",
+      "title": "Chinese yuan weakens as U.S. chip restrictions spur trade war fears",
+      "link": "https://www.investing.com/news/forex-news/chinese-yuan-weakens-as-us-chip-restrictions-spur-trade-war-fears-5104072",
+      "pub": "2026-12-25 08:07:09"
+    },
+    {
+      "source": "Investing.com",
+      "title": "Dollar eases as China trade truce lifts yuan, inflation limits losses",
+      "link": "https://www.investing.com/news/forex-news/asian-currencies-gain-as-dollar-retreats-after-us-inflation-data-won-yuan-lead-5103658",
+      "pub": "2026-12-24 22:26:04"
+    },
     {
       "source": "Investing.com",
       "title": "Loonie steady as growth worries and firm US dollar restrain gains on Christmas Eve",
@@ -62,12 +82,6 @@
     },
     {
       "source": "Investing.com",
-      "title": "Yuan leads gains as trade truce lifts mood; dollar holds firm on sticky inflation",
-      "link": "https://www.investing.com/news/forex-news/asian-currencies-gain-as-dollar-retreats-after-us-inflation-data-won-yuan-lead-5103658",
-      "pub": "2026-12-24 10:26:00"
-    },
-    {
-      "source": "Investing.com",
       "title": "U.S. dollar firms after hotter-than-expected inflation data",
       "link": "https://www.investing.com/news/forex-news/asian-fx-mostly-steady-as-dollar-holds-near-21month-high-ahead-of-us-inflation-5101948",
       "pub": "2026-12-23 22:29:26"
@@ -85,10 +99,10 @@
       "pub": "2026-12-23 15:06:18"
     },
     {
-      "source": "Investing.com",
-      "title": "Sterling today: Pound slips as dollar firms before U.S. inflation data",
-      "link": "https://www.investing.com/news/forex-news/sterling-today-pound-slips-as-dollar-firms-before-us-inflation-data-5102060",
-      "pub": "2026-12-23 10:01:16"
+      "source": "ForexCrunch",
+      "title": "21Shares and ProShares to close eight U.S. crypto ETFs by early January 2027",
+      "link": "https://www.forexcrunch.com/blog/2026/12/25/21shares-and-proshares-to-close-eight-u-s-crypto-etfs-by-early-january-2027/",
+      "pub": "Fri, 25 Dec 2026 03:10:26 +0000"
     },
     {
       "source": "ForexCrunch",
@@ -107,12 +121,6 @@
       "title": "House passes DEATH BETS Act as states and CFTC fight over prediction markets",
       "link": "https://www.forexcrunch.com/blog/2026/12/22/house-passes-death-bets-act-prediction-markets/",
       "pub": "Tue, 22 Dec 2026 02:20:25 +0000"
-    },
-    {
-      "source": "ForexCrunch",
-      "title": "SEC proposal would keep broker-held Bitcoin outside investor protection law",
-      "link": "https://www.forexcrunch.com/blog/2026/12/21/sec-proposal-bitcoin-brokers-outside-sipa-protection/",
-      "pub": "Mon, 21 Dec 2026 01:15:33 +0000"
     }
   ]
 }
